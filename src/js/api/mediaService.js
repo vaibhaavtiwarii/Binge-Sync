@@ -3,7 +3,7 @@
  * Routes browse, search, and detail requests to Jikan, TMDB, or RAWG.
  */
 
-import { fetchAnimeList, fetchAnimeDetails } from './jikan.js';
+import { fetchAnimeList, fetchAnimeDetails } from './anilist.js';
 import {
   fetchMovieList,
   fetchSeriesList,
@@ -33,7 +33,7 @@ export async function fetchHomeTrending() {
   const warnings = [];
 
   results.forEach((res, idx) => {
-    const names = ['Anime (Jikan)', 'Movies (TMDB)', 'Series (TMDB)', 'Games (IGDB)'];
+    const names = ['Anime (AniList)', 'Movies (TMDB)', 'Series (TMDB)', 'Games (IGDB)'];
     if (res.status === 'fulfilled') {
       combined.push(...res.value);
     } else {

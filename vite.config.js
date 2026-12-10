@@ -3,9 +3,10 @@ import { resolve } from 'path';
 import tmdbHandler from './api/tmdb.js';
 import igdbHandler from './api/igdb.js';
 import jikanHandler from './api/jikan.js';
+import anilistHandler from './api/anilist.js';
 
 /**
- * Local dev plugin so /api/tmdb and /api/igdb work during `npm run dev`
+ * Local dev plugin so /api/* routes work during `npm run dev`
  * using keys from `.env` (just like Vercel serverless functions in production).
  */
 function localApiProxyPlugin() {
@@ -20,7 +21,15 @@ function localApiProxyPlugin() {
       const adaptHandler = (handler) => async (req, res, next) => {
         const url = new URL(req.url, 'http://localhost');
         const query = Object.fromEntries(url.searchParams.entries());
-        const fakeReq = { query, method: req.method };
+        let body = '';
+        if (req.method === 'POST') {
+          body = await new Promise((resolveBody) => {
+            let chunks = '';
+            req.on('data', (c) => { chunks += c; });
+            req.on('end', () => resolveBody(chunks));
+          });
+        }
+        const fakeReq = { query, method: req.method, body };
         const fakeRes = {
           statusCode: 200,
           setHeader(k, v) {
@@ -46,6 +55,7 @@ function localApiProxyPlugin() {
       server.middlewares.use('/api/tmdb', adaptHandler(tmdbHandler));
       server.middlewares.use('/api/igdb', adaptHandler(igdbHandler));
       server.middlewares.use('/api/jikan', adaptHandler(jikanHandler));
+      server.middlewares.use('/api/anilist', adaptHandler(anilistHandler));
 
       // Support public profile URLs (/u/username) in local dev
       server.middlewares.use((req, _res, next) => {

@@ -20,7 +20,7 @@ create table if not exists public.profiles (
 create table if not exists public.titles (
   id text primary key, -- e.g. 'anime-16498', 'movie-550', 'game-3498'
   external_id text not null,
-  source text not null check (source in ('jikan', 'tmdb', 'rawg', 'igdb', 'sample')),
+  source text not null check (source in ('jikan', 'anilist', 'tmdb', 'rawg', 'igdb', 'sample')),
   type text not null check (type in ('anime', 'movie', 'series', 'game')),
   title text not null,
   year int,
