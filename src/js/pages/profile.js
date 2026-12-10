@@ -9,6 +9,7 @@ import { getCurrentUser, getMyProfile } from '../api/auth.js';
 import { getMyList } from '../api/listService.js';
 import { generateTop5ShareCard } from '../utils/shareCard.js';
 import { supabase, isSupabaseConfigured } from '../api/supabaseClient.js';
+import { isCreatorUsername, getCreatorBadgeHtml, getCreatorAvatarFallback } from '../utils/creatorBadge.js';
 import {
   getProfileByUsername,
   getUserListEntries,
@@ -168,9 +169,23 @@ function calculateTotalHours(list) {
 // ========================================
 
 function renderProfileHeader() {
-  if (profileAvatar) profileAvatar.src = currentUser.avatar;
-  if (profileDisplayName) profileDisplayName.textContent = currentUser.displayName;
-  if (profileUsername) profileUsername.textContent = `@${currentUser.username}`;
+  const isCreator = isCreatorUsername(currentUser.username);
+  const avatarSrc =
+    isCreator && (!currentUser.avatar || currentUser.avatar.includes('dicebear.com'))
+      ? getCreatorAvatarFallback(currentUser.username)
+      : currentUser.avatar;
+
+  if (profileAvatar) {
+    profileAvatar.src = avatarSrc;
+    profileAvatar.classList.toggle('creator-avatar-ring', isCreator);
+  }
+  if (profileDisplayName) {
+    profileDisplayName.innerHTML = `${escapeHtml(currentUser.displayName)} ${getCreatorBadgeHtml(currentUser.username)}`;
+  }
+  if (profileUsername) {
+    profileUsername.textContent = `@${currentUser.username}`;
+    profileUsername.classList.toggle('creator-username', isCreator);
+  }
   if (profileBio) profileBio.textContent = currentUser.bio;
 
   // Stats

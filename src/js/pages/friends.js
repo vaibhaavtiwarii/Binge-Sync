@@ -6,6 +6,7 @@
 
 import { escapeHtml, showToast } from '../main.js';
 import { getCurrentUser } from '../api/auth.js';
+import { isCreatorUsername, getCreatorBadgeHtml, getCreatorAvatarFallback } from '../utils/creatorBadge.js';
 import {
   getFollowData,
   getProfileByUsername,
@@ -79,13 +80,18 @@ function formatRelativeTime(dateStr) {
 
 function createUserCard(profile) {
   const isFollowing = followingIds.has(profile.id);
-  const avatar = profile.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(profile.username)}`;
+  const isCreator = isCreatorUsername(profile.username);
+  const avatar =
+    (isCreator && (!profile.avatar_url || profile.avatar_url.includes('dicebear.com'))
+      ? getCreatorAvatarFallback(profile.username)
+      : profile.avatar_url) ||
+    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(profile.username)}`;
   const card = document.createElement('article');
-  card.className = 'user-card';
+  card.className = `user-card ${isCreator ? 'is-creator-card' : ''}`;
   card.setAttribute('role', 'listitem');
   card.style.cssText = `
     background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
+    border: 1px solid ${isCreator ? 'var(--color-accent)' : 'var(--color-border)'};
     border-radius: var(--radius-lg);
     padding: var(--space-md);
     display: flex;
@@ -97,9 +103,12 @@ function createUserCard(profile) {
 
   card.innerHTML = `
     <a href="/u/${encodeURIComponent(profile.username)}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px;">
-      <img src="${escapeHtml(avatar)}" alt="${escapeHtml(profile.username)}" width="64" height="64" style="border-radius: 50%; object-fit: cover;">
-      <strong style="font-size: 1rem;">${escapeHtml(profile.display_name || profile.username)}</strong>
-      <span style="font-size: 0.85rem; color: var(--color-text-secondary);">@${escapeHtml(profile.username)}</span>
+      <img src="${escapeHtml(avatar)}" alt="${escapeHtml(profile.username)}" width="64" height="64" class="${isCreator ? 'creator-avatar-ring' : ''}" style="border-radius: 50%; object-fit: cover;">
+      <strong style="font-size: 1rem; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;">
+        ${escapeHtml(profile.display_name || profile.username)}
+        ${getCreatorBadgeHtml(profile.username)}
+      </strong>
+      <span class="${isCreator ? 'creator-username' : ''}" style="font-size: 0.85rem; color: var(--color-text-secondary);">@${escapeHtml(profile.username)}</span>
     </a>
     <p style="font-size: 0.82rem; color: var(--color-text-secondary); margin: 0; min-height: 2.2em;">${escapeHtml(profile.bio || 'Binge Sync member')}</p>
     <div style="display: flex; gap: 8px; margin-top: auto; width: 100%;">
