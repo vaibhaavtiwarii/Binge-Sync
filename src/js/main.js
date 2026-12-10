@@ -212,6 +212,20 @@ function getStarIcon(filled = true) {
  * Show a non-blocking toast message at the bottom of the screen.
  */
 function showToast(message, type = 'info') {
+  if (customElements.get('sakuga-toast')) {
+    let skToast = document.getElementById('sakugaToast');
+    if (!skToast) {
+      skToast = document.createElement('sakuga-toast');
+      skToast.id = 'sakugaToast';
+      skToast.style.cssText = 'position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 2500;';
+      document.body.appendChild(skToast);
+    }
+    if (typeof skToast.show === 'function') {
+      skToast.show(message);
+      return;
+    }
+  }
+
   let container = document.getElementById('toastContainer');
   if (!container) {
     container = document.createElement('div');

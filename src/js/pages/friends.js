@@ -390,7 +390,7 @@ async function handleRunCompare() {
         </div>
         <div class="taste-match-badge">
           <span class="taste-match-value">${res.tasteMatch}%</span>
-          <span class="taste-match-label">Taste Match</span>
+          <span class="taste-match-label">Taste Match <sakuga-tooltip text="Calculated from your shared titles and how closely you rated them!"></sakuga-tooltip></span>
         </div>
       </div>
       <div class="compare-columns">

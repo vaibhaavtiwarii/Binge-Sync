@@ -242,9 +242,7 @@
           <div style="font-size: 3.5rem; margin-bottom: var(--space-md);">🎁</div>
           <h2 style="font-size: 2rem; margin-bottom: var(--space-sm);">Binge Sync Wrapped</h2>
           <p style="color: var(--color-text-secondary); max-width: 500px; margin: 0 auto var(--space-xl);">Generate your personal Year in Review summary based on your tracked anime, movies, series, and games.</p>
-          <button class="btn btn-primary" id="generateWrappedBtn" type="button">
-            ✨ Generate My Wrapped
-          </button>
+          <sakuga-button id="generateWrappedBtn">✨ Generate My Wrapped</sakuga-button>
         </div>
       </div>
 
@@ -296,28 +294,16 @@
           <section style="margin-bottom: var(--space-xl);">
             <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: var(--space-lg);">Notifications</h3>
             <div class="form-group" style="margin-bottom: var(--space-sm);">
-              <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
-                <input type="checkbox" name="notifFriendRequest" checked style="accent-color: var(--color-accent);">
-                <span>Friend requests</span>
-              </label>
+              <sakuga-toggle name="notifFriendRequest" label="Friend requests" checked></sakuga-toggle>
             </div>
             <div class="form-group" style="margin-bottom: var(--space-sm);">
-              <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
-                <input type="checkbox" name="notifRecommendation" checked style="accent-color: var(--color-accent);">
-                <span>Recommendations from friends</span>
-              </label>
+              <sakuga-toggle name="notifRecommendation" label="Recommendations from friends" checked></sakuga-toggle>
             </div>
             <div class="form-group" style="margin-bottom: var(--space-sm);">
-              <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
-                <input type="checkbox" name="notifActivity" style="accent-color: var(--color-accent);">
-                <span>Friend activity (new ratings, completions)</span>
-              </label>
+              <sakuga-toggle name="notifActivity" label="Friend activity (new ratings, completions)"></sakuga-toggle>
             </div>
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
-                <input type="checkbox" name="notifRelease" checked style="accent-color: var(--color-accent);">
-                <span>New episode/release notifications for titles in your list</span>
-              </label>
+              <sakuga-toggle name="notifRelease" label="New episode/release notifications" checked></sakuga-toggle>
             </div>
           </section>
 
@@ -393,6 +379,9 @@
     </div>
   </div>
 
+  <script src="/sakuga-vfx/button.js"></script>
+  <script src="/sakuga-vfx/toggle.js"></script>
+  <script src="/sakuga-vfx/toast.js"></script>
   <script type="module" src="/src/js/main.js"></script>
   <script type="module" src="/src/js/pages/profile.js"></script>
 </body>

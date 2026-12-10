@@ -2043,3 +2043,34 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--color-accent);
   transform: scale(1.06);
 }
+
+/* ========================================
+   Sakuga Progress Bar Integration
+   ======================================== */
+:root {
+  --sk-progress-width: min(280px, 100%);
+  --sk-ink: #f4f6fb;
+  --sk-card: #121822;
+  --sk-pri: #ff3366;
+  --sk-acc: #2dd4bf;
+  --sk-fill: #ff3366;
+  --sk-track: rgba(255, 255, 255, 0.12);
+  --sk-dim: #9ca3b8;
+}
+
+.sakuga-progress-stage {
+  display: flex;
+  justify-content: center;
+  padding: 74px 0 114px;
+  overflow: visible;
+}
+
+.progress-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.progress-input-row .form-input {
+  flex: 1;
+}

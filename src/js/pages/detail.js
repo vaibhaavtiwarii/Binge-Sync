@@ -55,6 +55,19 @@ function getStatusOptions(type) {
   ];
 }
 
+function computeProgressRatio(item, status, progress) {
+  if (status === 'completed' || status === 'finished') return 1;
+  if (status === 'plan-to-watch' || status === 'plan-to-play') return 0;
+  const num = Number(progress) || 0;
+  if (item.episodes && item.episodes > 0) {
+    return Math.min(1, Math.max(0, num / item.episodes));
+  }
+  if (item.type === 'game') {
+    return Math.min(1, Math.max(0, num / 50));
+  }
+  return status === 'watching' || status === 'playing' ? 0.5 : 0;
+}
+
 async function renderDetail(item) {
   if (!container) return;
   document.title = `${item.title} - Binge Sync`;
@@ -106,6 +119,13 @@ async function renderDetail(item) {
             ${saved ? '<span class="saved-pill">In My List</span>' : ''}
           </div>
 
+          <div class="sakuga-progress-stage">
+            <sakuga-progress
+              id="titleSakugaProgress"
+              label="${escapeHtml(`${item.type === 'game' ? 'Play' : 'Watch'} progress for ${item.title}`)}"
+            ></sakuga-progress>
+          </div>
+
           <form id="trackerForm" class="tracker-form">
             <div class="tracker-grid">
               <label class="form-field">
@@ -122,6 +142,7 @@ async function renderDetail(item) {
 
               <label class="form-field">
                 <span>My Rating (1–10)</span>
+                <sakuga-rating id="sakugaRating" label="Rate this title out of 5 stars"></sakuga-rating>
                 <input type="number" id="trackRating" class="form-input" min="1" max="10" step="0.5" placeholder="e.g. 8.5" value="${currentRating}">
               </label>
 
@@ -130,7 +151,10 @@ async function renderDetail(item) {
                   ? `
                 <label class="form-field">
                   <span>Episodes Watched ${item.episodes ? `(of ${item.episodes})` : ''}</span>
-                  <input type="number" id="trackProgress" class="form-input" min="0" ${item.episodes ? `max="${item.episodes}"` : ''} value="${currentProgress}">
+                  <div class="progress-input-row">
+                    <input type="number" id="trackProgress" class="form-input" min="0" ${item.episodes ? `max="${item.episodes}"` : ''} value="${currentProgress}">
+                    <button type="button" id="incProgressBtn" class="btn btn-secondary btn-sm">+1 Ep</button>
+                  </div>
                 </label>
                 ${
                   item.type === 'series'
@@ -148,7 +172,10 @@ async function renderDetail(item) {
                 isGame
                   ? `<label class="form-field">
                       <span>Hours Played</span>
-                      <input type="number" id="trackProgress" class="form-input" min="0" step="0.5" value="${currentProgress}">
+                      <div class="progress-input-row">
+                        <input type="number" id="trackProgress" class="form-input" min="0" step="0.5" value="${currentProgress}">
+                        <button type="button" id="incProgressBtn" class="btn btn-secondary btn-sm">+1 Hr</button>
+                      </div>
                     </label>`
                   : ''
               }
@@ -170,7 +197,7 @@ async function renderDetail(item) {
             </label>
 
             <div class="tracker-actions">
-              <button type="submit" class="btn btn-primary">${saved ? 'Update Entry' : 'Save to My List'}</button>
+              <sakuga-button id="saveEntryBtn">${saved ? 'Update Entry' : 'Save to My List'}</sakuga-button>
               ${saved ? '<button type="button" id="removeEntryBtn" class="btn btn-ghost">Remove from List</button>' : ''}
             </div>
           </form>
@@ -194,7 +221,75 @@ async function renderDetail(item) {
     </div>
   `;
 
-  document.getElementById('trackerForm')?.addEventListener('submit', async (e) => {
+  const sakugaEl = document.getElementById('titleSakugaProgress');
+  const statusSelect = document.getElementById('trackStatus');
+  const progressInput = document.getElementById('trackProgress');
+  const incBtn = document.getElementById('incProgressBtn');
+
+  function syncSakugaBar(immediate = false) {
+    if (!sakugaEl || typeof sakugaEl.set !== 'function') return;
+    const ratio = computeProgressRatio(
+      item,
+      statusSelect?.value || currentStatus,
+      progressInput?.value ?? currentProgress
+    );
+    if (ratio === 0 && !immediate && typeof sakugaEl.reset === 'function') {
+      sakugaEl.reset();
+    } else {
+      sakugaEl.set(ratio, immediate);
+    }
+  }
+
+  if (sakugaEl) {
+    customElements.whenDefined('sakuga-progress').then(() => {
+      syncSakugaBar(true);
+    });
+
+    sakugaEl.addEventListener('sakuga:done', () => {
+      const doneStatus = item.type === 'game' ? 'finished' : 'completed';
+      if (statusSelect && statusSelect.value !== doneStatus) {
+        statusSelect.value = doneStatus;
+      }
+      showToast(`Finished "${item.title}"!`, 'success');
+    });
+  }
+
+  statusSelect?.addEventListener('change', () => syncSakugaBar(false));
+  progressInput?.addEventListener('input', () => syncSakugaBar(false));
+  incBtn?.addEventListener('click', () => {
+    if (!progressInput) return;
+    const nextVal = (Number(progressInput.value) || 0) + 1;
+    progressInput.value = item.episodes ? String(Math.min(item.episodes, nextVal)) : String(nextVal);
+    if (statusSelect && (statusSelect.value === 'plan-to-watch' || statusSelect.value === 'plan-to-play')) {
+      statusSelect.value = item.type === 'game' ? 'playing' : 'watching';
+    }
+    syncSakugaBar(false);
+  });
+
+  const sakugaRating = document.getElementById('sakugaRating');
+  const ratingInput = document.getElementById('trackRating');
+  if (sakugaRating && ratingInput) {
+    customElements.whenDefined('sakuga-rating').then(() => {
+      if (currentRating) {
+        sakugaRating.value = Math.round(Number(currentRating) / 2);
+      }
+    });
+    sakugaRating.addEventListener('change', () => {
+      ratingInput.value = sakugaRating.value ? String(sakugaRating.value * 2) : '';
+    });
+    ratingInput.addEventListener('input', () => {
+      const val = Number(ratingInput.value);
+      sakugaRating.value = val > 0 ? Math.min(5, Math.max(1, Math.round(val / 2))) : 0;
+    });
+  }
+
+  const saveBtn = document.getElementById('saveEntryBtn');
+  const trackerForm = document.getElementById('trackerForm');
+  saveBtn?.addEventListener('click', () => {
+    trackerForm?.requestSubmit();
+  });
+
+  trackerForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const ratingRaw = document.getElementById('trackRating')?.value;
     const progressRaw = document.getElementById('trackProgress')?.value;
@@ -210,6 +305,7 @@ async function renderDetail(item) {
       notes: document.getElementById('trackNotes').value.trim(),
     });
 
+    saveBtn?.done?.();
     showToast(synced ? `Synced "${item.title}" to your cloud list!` : `Saved "${item.title}" to your list!`, 'success');
     await renderDetail(item);
   });

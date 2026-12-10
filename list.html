@@ -105,7 +105,7 @@
 
         <!-- Phase 6 Tools: Random Picker, Export & Import -->
         <div class="list-tools-bar" style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: var(--space-lg); align-items: center;">
-          <button type="button" class="btn btn-primary btn-sm" id="randomPickerBtn">🎲 Pick Random</button>
+          <sakuga-button id="randomPickerBtn">🎲 Pick Random</sakuga-button>
           <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
           <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV</button>
           <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
@@ -151,6 +151,8 @@
   </footer>
 
   <div class="mobile-menu-overlay" id="mobileMenuOverlay" hidden></div>
+  <script src="/sakuga-vfx/button.js"></script>
+  <script src="/sakuga-vfx/toast.js"></script>
   <script type="module" src="/src/js/main.js"></script>
   <script type="module" src="/src/js/pages/list.js"></script>
 </body>
