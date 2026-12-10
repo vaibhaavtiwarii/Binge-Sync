@@ -4,6 +4,7 @@
  */
 
 import { getCached, setCached } from './cache.js';
+import { getApiUrl } from './config.js';
 
 const ANILIST_GENRES = {
   action: 'Action',
@@ -21,7 +22,7 @@ async function anilistFetch(query, variables = {}) {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
-  const res = await fetch('/api/anilist', {
+  const res = await fetch(getApiUrl('/api/anilist'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),

@@ -4,6 +4,7 @@
  */
 
 import { getCached, setCached } from './cache.js';
+import { getApiUrl } from './config.js';
 
 async function igdbFetch(params = {}) {
   const query = new URLSearchParams(params).toString();
@@ -11,7 +12,7 @@ async function igdbFetch(params = {}) {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
-  const res = await fetch(`/api/igdb?${query}`);
+  const res = await fetch(getApiUrl(`/api/igdb?${query}`));
   const json = await res.json();
 
   if (!res.ok) {

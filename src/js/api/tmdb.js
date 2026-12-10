@@ -4,6 +4,7 @@
  */
 
 import { getCached, setCached } from './cache.js';
+import { getApiUrl } from './config.js';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w342';
 const TMDB_LARGE_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
@@ -43,7 +44,7 @@ async function tmdbFetch(endpoint, params = {}) {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
-  const res = await fetch(`/api/tmdb?${query}`);
+  const res = await fetch(getApiUrl(`/api/tmdb?${query}`));
   const json = await res.json();
 
   if (!res.ok) {
