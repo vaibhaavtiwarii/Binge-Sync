@@ -1,4 +1,4 @@
-const CACHE_NAME = 'binge-sync-v2';
+const CACHE_NAME = 'binge-sync-v3';
 const APP_SHELL = [
   '/',
   '/index.html',

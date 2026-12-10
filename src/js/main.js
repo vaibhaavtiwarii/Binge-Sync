@@ -584,11 +584,13 @@ function initPWA() {
 }
 
 function enhanceBrandLogo() {
-  const iconSvg = `<svg class="logo-mark" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
-    <defs><linearGradient id="bsNavGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff3366"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
-    <rect width="64" height="64" rx="16" fill="#121722" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
-    <path d="M18 22a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8V22z" fill="none" stroke="url(#bsNavGrad)" stroke-width="5"/>
-    <polygon points="27,23 42,32 27,41" fill="#ffffff"/>
+  const iconSvg = `<svg class="logo-mark" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="16" fill="#0b1019" stroke="rgba(22,136,255,0.35)" stroke-width="2"/>
+    <path d="M16 32a16 16 0 0 1 27.5-11.1" fill="none" stroke="#1688ff" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="45,14 48,24 38,22" fill="#1688ff"/>
+    <path d="M48 32a16 16 0 0 1-27.5 11.1" fill="none" stroke="#1688ff" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="19,50 16,40 26,42" fill="#1688ff"/>
+    <polygon points="27,23 41,32 27,41" fill="none" stroke="#1688ff" stroke-width="4" stroke-linejoin="round"/>
   </svg>`;
 
   document.querySelectorAll('.logo').forEach((logo) => {

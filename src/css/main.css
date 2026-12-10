@@ -4,26 +4,26 @@
 
 /* CSS Custom Properties (Variables) */
 :root {
-  /* Colors - Dark Theme (Default, Loop-inspired obsidian-teal) */
-  --color-bg: #070b0f;
-  --color-bg-elevated: #0e141b;
-  --color-bg-card: #121822;
-  --color-bg-hover: #192230;
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-border-light: rgba(255, 255, 255, 0.16);
+  /* Colors - Dark Theme (Default, Electric Blue + High-Contrast Glass) */
+  --color-bg: #05080f;
+  --color-bg-elevated: rgba(11, 17, 30, 0.8);
+  --color-bg-card: rgba(16, 24, 42, 0.62);
+  --color-bg-hover: rgba(24, 36, 62, 0.78);
+  --color-border: rgba(255, 255, 255, 0.11);
+  --color-border-light: rgba(56, 189, 248, 0.28);
 
-  --color-text: #f4f6fb;
-  --color-text-secondary: #9ca3b8;
-  --color-text-muted: #676e85;
+  --color-text: #ffffff;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #7b8ba5;
 
-  --color-accent: #ff3366;
-  --color-accent-hover: #ff4d7a;
-  --color-accent-light: rgba(255, 51, 102, 0.14);
-  --color-accent-glow: rgba(255, 51, 102, 0.38);
+  --color-accent: #1688ff;
+  --color-accent-hover: #3b9eff;
+  --color-accent-light: rgba(22, 136, 255, 0.16);
+  --color-accent-glow: rgba(22, 136, 255, 0.45);
 
-  --color-success: #2ecc71;
-  --color-warning: #f39c12;
-  --color-error: #ff5c5c;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
 
   /* Compatibility aliases used by Phase 2-4 components */
   --bg-primary: var(--color-bg);
@@ -35,8 +35,8 @@
   --font-heading: var(--font-display);
 
   /* Typography */
-  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 
   /* Spacing */
   --space-xs: 4px;
@@ -275,13 +275,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .logo-binge {
-  color: var(--color-text);
+  color: var(--color-accent);
+  font-weight: 800;
 }
 .logo-sync {
-  background: linear-gradient(135deg, #ff3366, #a855f7);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-text);
+  font-weight: 500;
 }
 
 /* Nav Links */
@@ -448,8 +447,8 @@ h1, h2, h3, h4, h5, h6 {
   padding: clamp(3rem, 7vw, 5.5rem) var(--space-md);
   text-align: center;
   background:
-    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(255, 51, 102, 0.18) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 40% at 80% 10%, rgba(99, 102, 241, 0.1) 0%, transparent 65%),
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(22, 136, 255, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
     var(--color-bg);
 }
 
@@ -461,18 +460,17 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   flex-wrap: wrap;
 }
 
 .hero-binge {
-  color: var(--color-text);
+  color: var(--color-accent);
+  font-weight: 800;
 }
 .hero-sync {
-  background: linear-gradient(135deg, #ff3366 0%, #ff6b8b 50%, #a855f7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-text);
+  font-weight: 500;
 }
 
 .hero-tagline {
@@ -520,9 +518,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-accent), #ff5c85);
+  background: linear-gradient(135deg, #1688ff, #0066e6);
   color: white;
-  box-shadow: 0 6px 20px var(--color-accent-glow);
+  box-shadow: 0 6px 22px var(--color-accent-glow);
 }
 .btn-primary:hover {
   box-shadow: 0 8px 26px var(--color-accent-glow);
@@ -591,12 +589,14 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   padding: 1.5rem 1rem;
   background:
-    radial-gradient(110% 70% at 15% 0%, rgba(45, 212, 191, 0.18), rgba(255, 51, 102, 0.12) 48%, transparent 78%),
+    radial-gradient(110% 70% at 15% 0%, rgba(22, 136, 255, 0.2), rgba(56, 189, 248, 0.08) 48%, transparent 78%),
     var(--color-bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 24px;
   text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 28px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.4);
   transition: all var(--transition-base);
 }
 
@@ -856,11 +856,13 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   padding: var(--space-lg);
   background:
-    radial-gradient(110% 70% at 85% 0%, rgba(45, 212, 191, 0.15), rgba(168, 85, 247, 0.12) 48%, transparent 78%),
+    radial-gradient(110% 70% at 85% 0%, rgba(22, 136, 255, 0.18), rgba(56, 189, 248, 0.08) 48%, transparent 78%),
     var(--color-bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 24px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 28px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.4);
   transition: all var(--transition-base);
 }
 
@@ -1002,7 +1004,7 @@ h1, h2, h3, h4, h5, h6 {
   position: relative;
   overflow: hidden;
   padding: var(--space-xl) var(--space-md);
-  background: radial-gradient(ellipse 80% 100% at 50% -20%, rgba(255, 51, 102, 0.14), transparent 70%), var(--color-bg-elevated);
+  background: radial-gradient(ellipse 80% 100% at 50% -20%, rgba(22, 136, 255, 0.2), transparent 70%), var(--color-bg-elevated);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -2049,13 +2051,13 @@ h1, h2, h3, h4, h5, h6 {
    ======================================== */
 :root {
   --sk-progress-width: min(280px, 100%);
-  --sk-ink: #f4f6fb;
-  --sk-card: #121822;
-  --sk-pri: #ff3366;
-  --sk-acc: #2dd4bf;
-  --sk-fill: #ff3366;
-  --sk-track: rgba(255, 255, 255, 0.12);
-  --sk-dim: #9ca3b8;
+  --sk-ink: #ffffff;
+  --sk-card: #0e1523;
+  --sk-pri: #1688ff;
+  --sk-acc: #38bdf8;
+  --sk-fill: #1688ff;
+  --sk-track: rgba(255, 255, 255, 0.14);
+  --sk-dim: #cbd5e1;
 }
 
 .sakuga-progress-stage {
@@ -2063,6 +2065,18 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   padding: 74px 0 114px;
   overflow: visible;
+}
+
+/* Global Frosted Glass Surface Polish */
+.detail-tracker-card,
+.auth-card,
+.shared-list-card,
+.compare-col,
+.inbox-card,
+.list-row {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .progress-input-row {

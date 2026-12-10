@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <defs>
-    <linearGradient id="bsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff3366"/>
-      <stop offset="100%" stop-color="#a855f7"/>
-    </linearGradient>
-  </defs>
-  <rect width="192" height="192" rx="44" fill="#0b0f14"/>
-  <path d="M54 66a24 24 0 0 1 24-24h36a24 24 0 0 1 24 24v60a24 24 0 0 1-24 24H78a24 24 0 0 1-24-24V66z" fill="none" stroke="url(#bsGrad)" stroke-width="13"/>
-  <polygon points="81,69 126,96 81,123" fill="#ffffff"/>
+  <rect width="192" height="192" rx="44" fill="#0b1019"/>
+  <path d="M48 96a48 48 0 0 1 82.5-33.3" fill="none" stroke="#1688ff" stroke-width="13" stroke-linecap="round"/>
+  <polygon points="135,42 144,72 114,66" fill="#1688ff"/>
+  <path d="M144 96a48 48 0 0 1-82.5 33.3" fill="none" stroke="#1688ff" stroke-width="13" stroke-linecap="round"/>
+  <polygon points="57,150 48,120 78,126" fill="#1688ff"/>
+  <polygon points="81,69 123,96 81,123" fill="none" stroke="#1688ff" stroke-width="11" stroke-linejoin="round"/>
 </svg>
