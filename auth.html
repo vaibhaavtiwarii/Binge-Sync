@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in or create your Binge Sync account to sync your lists across devices and with friends.">
+  <title>Sign In - Binge Sync</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="navbar desktop-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="/" class="logo" aria-label="Binge Sync Home">
+        <span class="logo-binge">Binge</span><span class="logo-sync">Sync</span>
+      </a>
+      <ul class="nav-links" role="menubar">
+        <li role="none"><a href="/" class="nav-link" role="menuitem" data-page="home">Home</a></li>
+        <li role="none"><a href="/anime.html" class="nav-link" role="menuitem" data-page="anime">Anime</a></li>
+        <li role="none"><a href="/movies.html" class="nav-link" role="menuitem" data-page="movies">Movies</a></li>
+        <li role="none"><a href="/series.html" class="nav-link" role="menuitem" data-page="series">Series</a></li>
+        <li role="none"><a href="/games.html" class="nav-link" role="menuitem" data-page="games">Games</a></li>
+        <li role="none"><a href="/list.html" class="nav-link" role="menuitem" data-page="list">My List</a></li>
+        <li role="none"><a href="/friends.html" class="nav-link" role="menuitem" data-page="friends">Friends</a></li>
+        <li role="none"><a href="/profile.html" class="nav-link" role="menuitem" data-page="profile">Profile</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme" aria-pressed="false">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content" role="main" class="main-content">
+    <div class="container auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 class="auth-title"><span class="logo-binge">Binge</span><span class="logo-sync">Sync</span></h1>
+          <p class="auth-subtitle">Sign in to sync your anime, movies, series, and games across devices.</p>
+        </div>
+
+        <div id="supabaseNotice" class="auth-notice" hidden>
+          Supabase keys are not configured yet. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your <code>.env</code> file.
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="loginTab" role="tab" aria-selected="true" type="button">Log In</button>
+          <button class="auth-tab" id="signupTab" role="tab" aria-selected="false" type="button">Sign Up</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label class="form-field" id="usernameField" hidden>
+            <span>Username</span>
+            <input type="text" id="authUsername" class="form-input" placeholder="e.g. vaibhav_binge" minlength="3" maxlength="24">
+          </label>
+
+          <label class="form-field">
+            <span>Email</span>
+            <input type="email" id="authEmail" class="form-input" placeholder="you@example.com" required>
+          </label>
+
+          <label class="form-field">
+            <span>Password</span>
+            <input type="password" id="authPassword" class="form-input" placeholder="Minimum 6 characters" minlength="6" required>
+          </label>
+
+          <p id="authError" class="auth-error" role="alert" hidden></p>
+          <p id="authSuccess" class="auth-success" role="status" hidden></p>
+
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-submit">Log In</button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <button type="button" id="googleBtn" class="btn btn-secondary auth-google">
+          Continue with Google
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/src/js/main.js"></script>
+  <script type="module" src="/src/js/pages/auth.js"></script>
+</body>
+</html>

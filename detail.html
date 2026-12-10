@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Title details, progress tracking, rating, and notes on Binge Sync.">
+  <title>Title Details - Binge Sync</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="navbar desktop-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="/" class="logo" aria-label="Binge Sync Home">
+        <span class="logo-binge">Binge</span><span class="logo-sync">Sync</span>
+      </a>
+      <ul class="nav-links" role="menubar">
+        <li role="none"><a href="/" class="nav-link" role="menuitem" data-page="home">Home</a></li>
+        <li role="none"><a href="/anime.html" class="nav-link" role="menuitem" data-page="anime">Anime</a></li>
+        <li role="none"><a href="/movies.html" class="nav-link" role="menuitem" data-page="movies">Movies</a></li>
+        <li role="none"><a href="/series.html" class="nav-link" role="menuitem" data-page="series">Series</a></li>
+        <li role="none"><a href="/games.html" class="nav-link" role="menuitem" data-page="games">Games</a></li>
+        <li role="none"><a href="/list.html" class="nav-link" role="menuitem" data-page="list">My List</a></li>
+        <li role="none"><a href="/friends.html" class="nav-link" role="menuitem" data-page="friends">Friends</a></li>
+        <li role="none"><a href="/profile.html" class="nav-link" role="menuitem" data-page="profile">Profile</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme" aria-pressed="false">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </nav>
+
+  <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+    <a href="/" class="mobile-nav-item" data-page="home" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Home</span></a>
+    <a href="/anime.html" class="mobile-nav-item" data-page="anime" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>Anime</span></a>
+    <a href="/movies.html" class="mobile-nav-item" data-page="movies" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg><span>Movies</span></a>
+    <a href="/series.html" class="mobile-nav-item" data-page="series" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span>Series</span></a>
+    <a href="/games.html" class="mobile-nav-item" data-page="games" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="6" y1="2" x2="6.01" y2="2"></line><line x1="10" y1="2" x2="10.01" y2="2"></line><line x1="14" y1="2" x2="14.01" y2="2"></line><line x1="18" y1="2" x2="18.01" y2="2"></line><line x1="2" y1="6" x2="2.01" y2="6"></line><line x1="6" y1="17.95" x2="6.01" y2="17.95"></line><line x1="10" y1="17.95" x2="10.01" y2="17.95"></line><line x1="14" y1="17.95" x2="14.01" y2="17.95"></line><line x1="18" y1="17.95" x2="18.01" y2="17.95"></line></svg><span>Games</span></a>
+    <a href="/list.html" class="mobile-nav-item" data-page="list" role="tab" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg><span>My List</span></a>
+  </nav>
+
+  <main id="main-content" role="main" class="main-content">
+    <div class="container">
+      <div class="detail-back-row">
+        <button class="btn btn-ghost btn-sm" id="backBtn" type="button">← Back</button>
+      </div>
+      <div id="detailContainer" class="detail-container" aria-live="polite">
+        <!-- Populated by src/js/pages/detail.js -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="/" class="logo"><span class="logo-binge">Binge</span><span class="logo-sync">Sync</span></a>
+          <p class="footer-tagline">Binge it. Track it. Sync it with your friends.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <div class="footer-column"><h4>Browse</h4><ul><li><a href="/anime.html">Anime</a></li><li><a href="/movies.html">Movies</a></li><li><a href="/series.html">Series</a></li><li><a href="/games.html">Games</a></li></ul></div>
+          <div class="footer-column"><h4>Account</h4><ul><li><a href="/list.html">My List</a></li><li><a href="/friends.html">Friends</a></li><li><a href="/profile.html">Profile</a></li></ul></div>
+          <div class="footer-column"><h4>Legal</h4><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul></div>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Binge Sync. Built with ❤️ for binge-watchers everywhere.</p>
+        <p class="data-attribution">Data provided by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan API</a>, and <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay" hidden></div>
+  <script type="module" src="/src/js/main.js"></script>
+  <script type="module" src="/src/js/pages/detail.js"></script>
+</body>
+</html>
