@@ -15,6 +15,14 @@ import {
   getActivityFeed,
   getPopularAmongFriends,
 } from '../api/socialService.js';
+import {
+  compareWithFriend,
+  getIncomingRecommendations,
+  markRecommendationRead,
+  getSharedLists,
+  createSharedList,
+  toggleVoteSharedItem,
+} from '../api/syncExtrasService.js';
 
 let friendsList = [];
 let followingList = [];
@@ -45,6 +53,17 @@ const closeAddFriendModal = document.getElementById('closeAddFriendModal');
 const cancelAddFriend = document.getElementById('cancelAddFriend');
 const addFriendForm = document.getElementById('addFriendForm');
 const friendUsernameInput = document.getElementById('friendUsername');
+const compareFriendSelect = document.getElementById('compareFriendSelect');
+const compareUsernameInput = document.getElementById('compareUsernameInput');
+const runCompareBtn = document.getElementById('runCompareBtn');
+const compareResult = document.getElementById('compareResult');
+const inboxList = document.getElementById('inboxList');
+const inboxEmpty = document.getElementById('inboxEmpty');
+const inboxCount = document.getElementById('inboxCount');
+const createSharedListForm = document.getElementById('createSharedListForm');
+const sharedListName = document.getElementById('sharedListName');
+const sharedListDesc = document.getElementById('sharedListDesc');
+const sharedListsContainer = document.getElementById('sharedListsContainer');
 
 function formatRelativeTime(dateStr) {
   const diffMs = Date.now() - new Date(dateStr).getTime();
@@ -288,10 +307,12 @@ async function loadAllSocialData() {
     return;
   }
 
-  const [followData, activity, popular] = await Promise.all([
+  const [followData, activity, popular, recs, sharedLists] = await Promise.all([
     getFollowData(user.id),
     getActivityFeed(),
     getPopularAmongFriends(),
+    getIncomingRecommendations(),
+    getSharedLists(),
   ]);
 
   friendsList = followData.friends;
@@ -310,6 +331,187 @@ async function loadAllSocialData() {
   renderUsersGrid(followersGrid, followersList, null);
   renderActivityFeed();
   renderPopularFriends();
+  populateCompareSelect();
+  renderInbox(recs);
+  renderSharedLists(sharedLists);
+}
+
+function populateCompareSelect() {
+  if (!compareFriendSelect) return;
+  compareFriendSelect.innerHTML = '<option value="">Select a friend you follow...</option>';
+  followingList.forEach((f) => {
+    const opt = document.createElement('option');
+    opt.value = f.username;
+    opt.textContent = `${f.display_name || f.username} (@${f.username})`;
+    compareFriendSelect.appendChild(opt);
+  });
+}
+
+function renderCompareColumn(title, items, formatter) {
+  if (items.length === 0) {
+    return `<div class="compare-col"><h4>${escapeHtml(title)} (0)</h4><p class="empty-description">None yet</p></div>`;
+  }
+  return `
+    <div class="compare-col">
+      <h4>${escapeHtml(title)} (${items.length})</h4>
+      <ul class="compare-items">
+        ${items.slice(0, 15).map(formatter).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+async function handleRunCompare() {
+  const username = (compareUsernameInput?.value.trim() || compareFriendSelect?.value || '').replace(/^@/, '');
+  if (!username) {
+    showToast('Pick a friend or enter a @username to compare');
+    return;
+  }
+  if (compareResult) compareResult.innerHTML = '<p style="color: var(--color-text-secondary);">Comparing lists...</p>';
+
+  try {
+    const res = await compareWithFriend(username);
+    if (!compareResult) return;
+
+    compareResult.innerHTML = `
+      <div class="compare-banner">
+        <div>
+          <h3>You vs @${escapeHtml(res.friend.username)}</h3>
+          <p style="color: var(--color-text-secondary); margin: 0;">${res.both.length} titles in common</p>
+        </div>
+        <div class="taste-match-badge">
+          <span class="taste-match-value">${res.tasteMatch}%</span>
+          <span class="taste-match-label">Taste Match</span>
+        </div>
+      </div>
+      <div class="compare-columns">
+        ${renderCompareColumn('Both Watched / Played', res.both, (p) => `
+          <li>
+            <a href="/detail.html?type=${encodeURIComponent(p.me.type)}&id=${encodeURIComponent(p.me.externalId || p.me.id)}">${escapeHtml(p.me.title)}</a>
+            <span>You: ${p.me.rating ? `★${p.me.rating}` : p.me.status} · Them: ${p.friend.rating ? `★${p.friend.rating}` : p.friend.status}</span>
+          </li>
+        `)}
+        ${renderCompareColumn('Only You', res.onlyMe, (i) => `
+          <li>
+            <a href="/detail.html?type=${encodeURIComponent(i.type)}&id=${encodeURIComponent(i.externalId || i.id)}">${escapeHtml(i.title)}</a>
+            <span>${i.rating ? `★${i.rating}` : i.status}</span>
+          </li>
+        `)}
+        ${renderCompareColumn(`Only @${res.friend.username}`, res.onlyFriend, (i) => `
+          <li>
+            <a href="/detail.html?type=${encodeURIComponent(i.type)}&id=${encodeURIComponent(i.externalId || i.id)}">${escapeHtml(i.title)}</a>
+            <span>${i.rating ? `★${i.rating}` : i.status}</span>
+          </li>
+        `)}
+      </div>
+    `;
+  } catch (err) {
+    if (compareResult) compareResult.innerHTML = `<p style="color: var(--color-error);">${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderInbox(recs) {
+  const unread = recs.filter((r) => !r.is_read).length;
+  if (inboxCount) inboxCount.textContent = String(unread);
+  if (!inboxList) return;
+  inboxList.innerHTML = '';
+
+  if (recs.length === 0) {
+    if (inboxEmpty) inboxEmpty.hidden = false;
+    return;
+  }
+  if (inboxEmpty) inboxEmpty.hidden = true;
+
+  recs.forEach((rec) => {
+    const card = document.createElement('article');
+    card.className = `inbox-card ${rec.is_read ? '' : 'is-unread'}`;
+    const detailUrl = `/detail.html?type=${encodeURIComponent(rec.titles.type)}&id=${encodeURIComponent(rec.titles.external_id)}`;
+    card.innerHTML = `
+      <a href="${detailUrl}">
+        <img src="${escapeHtml(rec.titles.cover_url || '')}" alt="" class="inbox-thumb">
+      </a>
+      <div class="inbox-body">
+        <p class="inbox-headline">
+          <a href="/u/${encodeURIComponent(rec.sender.username)}">@${escapeHtml(rec.sender.username)}</a>
+          recommended
+          <a href="${detailUrl}">${escapeHtml(rec.titles.title)}</a>
+        </p>
+        ${rec.note ? `<p class="inbox-note">"${escapeHtml(rec.note)}"</p>` : ''}
+        <span class="inbox-time">${formatRelativeTime(rec.created_at)}</span>
+      </div>
+      ${rec.is_read ? '' : `<button type="button" class="btn btn-secondary btn-sm mark-read-btn">Mark Read</button>`}
+    `;
+
+    card.querySelector('.mark-read-btn')?.addEventListener('click', async (e) => {
+      await markRecommendationRead(rec.id);
+      e.target.remove();
+      card.classList.remove('is-unread');
+      if (inboxCount) inboxCount.textContent = String(Math.max(0, Number(inboxCount.textContent) - 1));
+    });
+
+    inboxList.appendChild(card);
+  });
+}
+
+function renderSharedLists(lists) {
+  if (!sharedListsContainer) return;
+  sharedListsContainer.innerHTML = '';
+
+  if (lists.length === 0) {
+    sharedListsContainer.innerHTML = `<p style="color: var(--color-text-secondary);">No shared lists yet. Create one above, then add titles from any detail page!</p>`;
+    return;
+  }
+
+  lists.forEach((list) => {
+    const box = document.createElement('article');
+    box.className = 'shared-list-card';
+    box.innerHTML = `
+      <div class="shared-list-header">
+        <div>
+          <h3>${escapeHtml(list.name)}</h3>
+          ${list.description ? `<p class="shared-list-desc">${escapeHtml(list.description)}</p>` : ''}
+        </div>
+        <span class="shared-owner">by @${escapeHtml(list.owner?.username || 'user')}</span>
+      </div>
+      <div class="shared-items-list">
+        ${
+          list.items.length === 0
+            ? `<p style="color: var(--color-text-muted); font-size: 0.88rem;">No titles yet — open any title's detail page and click "Add to Shared List".</p>`
+            : list.items
+                .map(
+                  (item) => `
+                <div class="shared-item-row">
+                  <a href="/detail.html?type=${encodeURIComponent(item.title.type)}&id=${encodeURIComponent(item.title.external_id)}" class="shared-item-title">
+                    ${escapeHtml(item.title.title)} <small>(${item.title.year || '—'})</small>
+                  </a>
+                  <span class="shared-added-by">added by @${escapeHtml(item.addedBy)}</span>
+                  <button type="button" class="btn btn-sm ${item.hasVoted ? 'btn-primary' : 'btn-secondary'} vote-btn" data-item-id="${escapeHtml(item.id)}" data-voted="${item.hasVoted}">
+                    ▲ ${item.voteCount}
+                  </button>
+                </div>
+              `
+                )
+                .join('')
+        }
+      </div>
+    `;
+
+    box.querySelectorAll('.vote-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const itemId = btn.dataset.itemId;
+        const voted = btn.dataset.voted === 'true';
+        try {
+          await toggleVoteSharedItem(itemId, voted);
+          const updated = await getSharedLists();
+          renderSharedLists(updated);
+        } catch (err) {
+          showToast(err.message || 'Could not vote');
+        }
+      });
+    });
+
+    sharedListsContainer.appendChild(box);
+  });
 }
 
 function initEventListeners() {
@@ -330,6 +532,24 @@ function initEventListeners() {
   friendSearch?.addEventListener('input', () => {
     clearTimeout(friendSearchDebounce);
     friendSearchDebounce = setTimeout(handleFriendSearch, 300);
+  });
+
+  runCompareBtn?.addEventListener('click', handleRunCompare);
+
+  createSharedListForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = sharedListName?.value.trim();
+    const description = sharedListDesc?.value.trim() || '';
+    if (!name) return;
+    try {
+      await createSharedList({ name, description });
+      createSharedListForm.reset();
+      showToast(`Created shared list "${name}"!`, 'success');
+      const lists = await getSharedLists();
+      renderSharedLists(lists);
+    } catch (err) {
+      showToast(err.message || 'Could not create shared list');
+    }
   });
 }
 

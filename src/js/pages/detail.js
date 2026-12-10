@@ -6,6 +6,7 @@
 
 import { fetchTitleDetails } from '../api/mediaService.js';
 import { getEntry, saveEntry, removeEntry } from '../api/listService.js';
+import { sendRecommendation, getSharedLists, addTitleToSharedList } from '../api/syncExtrasService.js';
 import { escapeHtml, showToast, sampleTrending } from '../main.js';
 
 const container = document.getElementById('detailContainer');
@@ -174,6 +175,21 @@ async function renderDetail(item) {
             </div>
           </form>
         </section>
+
+        <section class="detail-tracker-card detail-social-card" aria-label="Share with friends" style="margin-top: 1.25rem;">
+          <h3 style="margin-bottom: 0.75rem; font-size: 1rem;">Sync with Friends</h3>
+          <form id="recommendForm" class="detail-social-row">
+            <input type="text" id="recUsername" class="form-input" placeholder="Friend @username" required>
+            <input type="text" id="recNote" class="form-input" placeholder="Short note (optional)" maxlength="140">
+            <button type="submit" class="btn btn-secondary btn-sm">Recommend</button>
+          </form>
+          <div class="detail-social-row" style="margin-top: 0.75rem;">
+            <select id="sharedListSelect" class="filter-select" style="flex: 1;">
+              <option value="">Add to a Shared List...</option>
+            </select>
+            <button type="button" id="addToSharedBtn" class="btn btn-secondary btn-sm">Add to List</button>
+          </div>
+        </section>
       </div>
     </div>
   `;
@@ -202,6 +218,46 @@ async function renderDetail(item) {
     await removeEntry(item.id);
     showToast(`Removed "${item.title}" from your list`);
     await renderDetail(item);
+  });
+
+  document.getElementById('recommendForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const toUsername = document.getElementById('recUsername')?.value.trim();
+    const note = document.getElementById('recNote')?.value.trim() || '';
+    if (!toUsername) return;
+    try {
+      const recipient = await sendRecommendation({ toUsername, item, note });
+      e.target.reset();
+      showToast(`Recommended "${item.title}" to @${recipient.username}!`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not send recommendation');
+    }
+  });
+
+  const sharedSelect = document.getElementById('sharedListSelect');
+  if (sharedSelect) {
+    getSharedLists().then((lists) => {
+      lists.forEach((l) => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = l.name;
+        sharedSelect.appendChild(opt);
+      });
+    }).catch(() => {});
+  }
+
+  document.getElementById('addToSharedBtn')?.addEventListener('click', async () => {
+    const listId = sharedSelect?.value;
+    if (!listId) {
+      showToast('Select a shared list first');
+      return;
+    }
+    try {
+      await addTitleToSharedList({ listId, item });
+      showToast(`Added "${item.title}" to shared list!`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not add to shared list');
+    }
   });
 }
 

@@ -1746,3 +1746,222 @@ h1, h2, h3, h4, h5, h6 {
     flex: 1 1 calc(50% - 4px);
   }
 }
+
+/* ========================================
+   Phase 5: Compare, Inbox, Shared Lists & Detail Social
+   ======================================== */
+.compare-controls,
+.shared-create-form,
+.detail-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.compare-controls,
+.shared-create-form {
+  margin-bottom: 1.25rem;
+}
+
+.shared-create-form .form-input {
+  flex: 1 1 200px;
+}
+
+.compare-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: radial-gradient(120% 80% at 10% 0%, rgba(255, 51, 102, 0.14), transparent 70%), var(--color-bg-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: 20px;
+  margin-bottom: 1.25rem;
+}
+
+.taste-match-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 1.1rem;
+  border-radius: 16px;
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-accent);
+}
+
+.taste-match-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  line-height: 1.1;
+}
+
+.taste-match-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+}
+
+.compare-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .compare-columns {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.compare-col {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+.compare-col h4 {
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.compare-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.compare-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.compare-items a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.compare-items a:hover {
+  color: var(--color-accent);
+}
+
+.inbox-list,
+.shared-lists-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.inbox-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.inbox-card.is-unread {
+  border-color: var(--color-accent);
+}
+
+.inbox-thumb {
+  width: 48px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.inbox-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.inbox-headline {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.inbox-headline a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inbox-note {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.inbox-time {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.shared-list-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 1.2rem;
+}
+
+.shared-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.shared-list-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.shared-owner {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.shared-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shared-item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.shared-item-title {
+  flex: 1;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.shared-added-by {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
