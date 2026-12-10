@@ -29,6 +29,7 @@
       <ul class="nav-links" role="menubar">
         <li role="none"><a href="/" class="nav-link active" role="menuitem" data-page="home">Home</a></li>
         <li role="none"><a href="/anime.html" class="nav-link" role="menuitem" data-page="anime">Anime</a></li>
+        <li role="none"><a href="/manga.html" class="nav-link" role="menuitem" data-page="manga">Manga</a></li>
         <li role="none"><a href="/movies.html" class="nav-link" role="menuitem" data-page="movies">Movies</a></li>
         <li role="none"><a href="/series.html" class="nav-link" role="menuitem" data-page="series">Series</a></li>
         <li role="none"><a href="/games.html" class="nav-link" role="menuitem" data-page="games">Games</a></li>
@@ -85,7 +86,7 @@
       <span>Series</span>
     </a>
     <a href="/games.html" class="mobile-nav-item" data-page="games" role="tab" aria-selected="false">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="6" y1="2" x2="6.01" y2="2"></line><line x1="10" y1="2" x2="10.01" y2="2"></line><line x1="14" y1="2" x2="14.01" y2="2"></line><line x1="18" y1="2" x2="18.01" y2="2"></line><line x1="2" y1="6" x2="2.01" y2="6"></line><line x1="6" y1="17.95" x2="6.01" y2="17.95"></line><line x1="10" y1="17.95" x2="10.01" y2="17.95"></line><line x1="14" y1="17.95" x2="14.01" y2="17.95"></line><line x1="18" y1="17.95" x2="18.01" y2="17.95"></line><line x1="18" y1="22" x2="18.01" y2="22"></line><line x1="22" y1="2" x2="22.01" y2="2"></line><line x1="22" y1="6" x2="22.01" y2="6"></line><line x1="22" y1="10" x2="22.01" y2="10"></line><line x1="22" y1="14" x2="22.01" y2="14"></line><line x1="22" y1="18" x2="22.01" y2="18"></line><line x1="2" y1="10" x2="2.01" y2="10"></line><line x1="2" y1="14" x2="2.01" y2="14"></line><line x1="2" y1="18" x2="2.01" y2="18"></line><line x1="6" y1="22" x2="6.01" y2="22"></line><line x1="10" y1="22" x2="10.01" y2="22"></line><line x1="14" y1="22" x2="14.01" y2="22"></line></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12a4 4 0 0 1 3.9 4.8l-1 5A3 3 0 0 1 18 19a2.5 2.5 0 0 1-2-.9L14.5 16h-5L8 18.1A2.5 2.5 0 0 1 6 19a3 3 0 0 1-2.9-2.2l-1-5A4 4 0 0 1 6 7z"></path><path d="M7.5 10.5v3M6 12h3"></path><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"></circle><circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"></circle></svg>
       <span>Games</span>
     </a>
     <a href="/list.html" class="mobile-nav-item" data-page="list" role="tab" aria-selected="false">
@@ -120,31 +121,59 @@
         <div class="category-grid">
           <a href="/anime.html" class="category-card" data-category="anime">
             <div class="category-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z" fill="rgba(22,136,255,0.2)"></path>
+                <circle cx="19" cy="19" r="2" fill="currentColor"></circle>
+                <path d="M5 18l-1.5 3"></path>
+              </svg>
             </div>
             <h3 class="category-name">Anime</h3>
             <p class="category-count">Discover popular &amp; trending anime</p>
           </a>
           <a href="/movies.html" class="category-card" data-category="movies">
             <div class="category-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" fill="rgba(22,136,255,0.16)"></rect>
+                <path d="M2 9h20M7 4l2 5M15 4l2 5"></path>
+                <polygon points="10,12 15,14.5 10,17" fill="currentColor" stroke="none"></polygon>
+              </svg>
             </div>
             <h3 class="category-name">Movies</h3>
             <p class="category-count">Find movies to watch tonight</p>
           </a>
           <a href="/series.html" class="category-card" data-category="series">
             <div class="category-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="14" rx="3" fill="rgba(22,136,255,0.16)"></rect>
+                <path d="M8 2l4 4 4-4"></path>
+                <polygon points="10,10.5 15,13 10,15.5" fill="currentColor" stroke="none"></polygon>
+              </svg>
             </div>
             <h3 class="category-name">Series</h3>
             <p class="category-count">Track your favorite TV shows</p>
           </a>
           <a href="/games.html" class="category-card" data-category="games">
             <div class="category-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="6" y1="2" x2="6.01" y2="2"></line><line x1="10" y1="2" x2="10.01" y2="2"></line><line x1="14" y1="2" x2="14.01" y2="2"></line><line x1="18" y1="2" x2="18.01" y2="2"></line><line x1="2" y1="6" x2="2.01" y2="6"></line><line x1="6" y1="17.95" x2="6.01" y2="17.95"></line><line x1="10" y1="17.95" x2="10.01" y2="17.95"></line><line x1="14" y1="17.95" x2="14.01" y2="17.95"></line><line x1="18" y1="17.95" x2="18.01" y2="17.95"></line><line x1="18" y1="22" x2="18.01" y2="22"></line><line x1="22" y1="2" x2="22.01" y2="2"></line><line x1="22" y1="6" x2="22.01" y2="6"></line><line x1="22" y1="10" x2="22.01" y2="10"></line><line x1="22" y1="14" x2="22.01" y2="14"></line><line x1="22" y1="18" x2="22.01" y2="18"></line><line x1="2" y1="10" x2="2.01" y2="10"></line><line x1="2" y1="14" x2="2.01" y2="14"></line><line x1="2" y1="18" x2="2.01" y2="18"></line><line x1="6" y1="22" x2="6.01" y2="22"></line><line x1="10" y1="22" x2="10.01" y2="22"></line><line x1="14" y1="22" x2="14.01" y2="22"></line></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 7h12a4 4 0 0 1 3.9 4.8l-1 5A3 3 0 0 1 18 19a2.5 2.5 0 0 1-2-.9L14.5 16h-5L8 18.1A2.5 2.5 0 0 1 6 19a3 3 0 0 1-2.9-2.2l-1-5A4 4 0 0 1 6 7z" fill="rgba(22,136,255,0.2)"></path>
+                <path d="M7.5 10.5v3M6 12h3"></path>
+                <circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"></circle>
+                <circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
             </div>
             <h3 class="category-name">Games</h3>
             <p class="category-count">Log your gaming adventures</p>
+          </a>
+          <a href="/manga.html" class="category-card" data-category="manga">
+            <div class="category-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" fill="rgba(22,136,255,0.18)"></path>
+                <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" fill="rgba(22,136,255,0.18)"></path>
+                <path d="M5 9h3M5 13h3M16 9h3"></path>
+              </svg>
+            </div>
+            <h3 class="category-name">Manga &amp; Webtoons</h3>
+            <p class="category-count">Read manga, manhwa &amp; webtoons</p>
           </a>
         </div>
       </div>

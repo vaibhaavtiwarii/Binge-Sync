@@ -3,7 +3,12 @@
  * Routes browse, search, and detail requests to Jikan, TMDB, or RAWG.
  */
 
-import { fetchAnimeList, fetchAnimeDetails } from './anilist.js';
+import {
+  fetchAnimeList,
+  fetchAnimeDetails,
+  fetchMangaList,
+  fetchMangaDetails,
+} from './anilist.js';
 import {
   fetchMovieList,
   fetchSeriesList,
@@ -51,6 +56,8 @@ export async function fetchTitleDetails(type, externalId) {
   switch (type) {
     case 'anime':
       return fetchAnimeDetails(externalId);
+    case 'manga':
+      return fetchMangaDetails(externalId);
     case 'movie':
       return fetchMovieDetails(externalId);
     case 'series':
@@ -62,4 +69,4 @@ export async function fetchTitleDetails(type, externalId) {
   }
 }
 
-export { fetchAnimeList, fetchMovieList, fetchSeriesList, fetchGameList };
+export { fetchAnimeList, fetchMangaList, fetchMovieList, fetchSeriesList, fetchGameList };

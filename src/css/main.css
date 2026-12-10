@@ -615,13 +615,20 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, rgba(22, 136, 255, 0.2), rgba(56, 189, 248, 0.08));
+  border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 50%;
-  color: var(--color-accent);
+  color: #38bdf8;
+  box-shadow: 0 0 24px rgba(22, 136, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   margin-bottom: var(--space-md);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.category-card:hover .category-icon {
+  transform: scale(1.1);
+  box-shadow: 0 0 32px rgba(22, 136, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .category-name {

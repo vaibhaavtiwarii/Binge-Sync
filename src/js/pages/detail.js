@@ -83,7 +83,8 @@ async function renderDetail(item) {
   const notes = saved?.notes || '';
 
   const isGame = item.type === 'game';
-  const isEpisodic = item.type === 'anime' || item.type === 'series';
+  const isManga = item.type === 'manga';
+  const isEpisodic = item.type === 'anime' || item.type === 'series' || isManga;
 
   const metaParts = [];
   metaParts.push(`<span class="detail-type-badge">${escapeHtml(item.type.toUpperCase())}</span>`);
@@ -150,10 +151,10 @@ async function renderDetail(item) {
                 isEpisodic
                   ? `
                 <label class="form-field">
-                  <span>Episodes Watched ${item.episodes ? `(of ${item.episodes})` : ''}</span>
+                  <span>${isManga ? 'Chapters Read' : 'Episodes Watched'} ${item.episodes ? `(of ${item.episodes})` : ''}</span>
                   <div class="progress-input-row">
                     <input type="number" id="trackProgress" class="form-input" min="0" ${item.episodes ? `max="${item.episodes}"` : ''} value="${currentProgress}">
-                    <button type="button" id="incProgressBtn" class="btn btn-secondary btn-sm">+1 Ep</button>
+                    <button type="button" id="incProgressBtn" class="btn btn-secondary btn-sm">${isManga ? '+1 Ch' : '+1 Ep'}</button>
                   </div>
                 </label>
                 ${

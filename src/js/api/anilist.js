@@ -43,13 +43,13 @@ function stripHtml(html) {
   return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 }
 
-export function normalizeAniListAnime(raw) {
+export function normalizeAniListAnime(raw, mediaType = 'anime') {
   return {
-    id: `anime-${raw.id}`,
+    id: `${mediaType}-${raw.id}`,
     externalId: String(raw.id),
     source: 'anilist',
-    type: 'anime',
-    title: raw.title?.english || raw.title?.romaji || 'Untitled Anime',
+    type: mediaType,
+    title: raw.title?.english || raw.title?.romaji || 'Untitled',
     year: raw.seasonYear || raw.startDate?.year || null,
     coverUrl: raw.coverImage?.extraLarge || raw.coverImage?.large || '',
     rating: typeof raw.averageScore === 'number' && raw.averageScore > 0
@@ -57,8 +57,10 @@ export function normalizeAniListAnime(raw) {
       : null,
     synopsis: stripHtml(raw.description),
     genres: raw.genres || [],
-    episodes: raw.episodes || null,
-    runtime: raw.duration ? `${raw.duration} min/ep` : null,
+    episodes: mediaType === 'manga' ? (raw.chapters || null) : (raw.episodes || null),
+    runtime: mediaType === 'manga'
+      ? (raw.volumes ? `${raw.volumes} vols` : null)
+      : (raw.duration ? `${raw.duration} min/ep` : null),
     statusText: raw.status || '',
   };
 }
@@ -139,7 +141,86 @@ export async function fetchAnimeDetails(anilistId) {
   `;
 
   const json = await anilistFetch(gql, { id: Number(anilistId) });
-  const normalized = normalizeAniListAnime(json.data.Media);
+  const normalized = normalizeAniListAnime(json.data.Media, 'anime');
+  setCached(cacheKey, normalized, 24 * 60 * 60 * 1000);
+  return normalized;
+}
+
+export async function fetchMangaList({ page = 1, query = '', genre = '', sort = 'popular', year = '' } = {}) {
+  const sortMap = {
+    popular: 'POPULARITY_DESC',
+    rating: 'SCORE_DESC',
+    newest: 'START_DATE_DESC',
+    oldest: 'START_DATE',
+    title: 'TITLE_ROMAJI',
+  };
+
+  const variables = {
+    page,
+    perPage: 20,
+    sort: [sortMap[sort] || 'POPULARITY_DESC'],
+  };
+
+  if (query) variables.search = query;
+  if (genre && ANILIST_GENRES[genre]) variables.genre = ANILIST_GENRES[genre];
+  if (year && /^\d{4}$/.test(String(year))) variables.startDateGreater = Number(`${year}0000`);
+
+  const gql = `
+    query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre: String, $startDateGreater: FuzzyDateInt) {
+      Page(page: $page, perPage: $perPage) {
+        pageInfo {
+          lastPage
+          hasNextPage
+        }
+        media(type: MANGA, isAdult: false, sort: $sort, search: $search, genre: $genre, startDate_greater: $startDateGreater) {
+          id
+          title { english romaji }
+          startDate { year }
+          coverImage { extraLarge large }
+          averageScore
+          description(asHtml: false)
+          genres
+          chapters
+          volumes
+          status
+        }
+      }
+    }
+  `;
+
+  const json = await anilistFetch(gql, variables);
+  const pageData = json.data?.Page;
+  return {
+    items: (pageData?.media || []).map((m) => normalizeAniListAnime(m, 'manga')),
+    hasNextPage: Boolean(pageData?.pageInfo?.hasNextPage),
+    totalPages: pageData?.pageInfo?.lastPage || page,
+  };
+}
+
+export async function fetchMangaDetails(anilistId) {
+  const cacheKey = `anilist_manga_detail_${anilistId}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  const gql = `
+    query ($id: Int) {
+      Media(id: $id, type: MANGA) {
+        id
+        title { english romaji }
+        startDate { year }
+        coverImage { extraLarge large }
+        averageScore
+        description(asHtml: false)
+        genres
+        chapters
+        volumes
+        status
+      }
+    }
+  `;
+
+  const json = await anilistFetch(gql, { id: Number(anilistId) });
+  const normalized = normalizeAniListAnime(json.data.Media, 'manga');
   setCached(cacheKey, normalized, 24 * 60 * 60 * 1000);
   return normalized;
 }

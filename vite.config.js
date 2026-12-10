@@ -80,6 +80,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         anime: resolve(__dirname, 'anime.html'),
+        manga: resolve(__dirname, 'manga.html'),
         movies: resolve(__dirname, 'movies.html'),
         series: resolve(__dirname, 'series.html'),
         games: resolve(__dirname, 'games.html'),

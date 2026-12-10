@@ -1,8 +1,9 @@
-const CACHE_NAME = 'binge-sync-v3';
+const CACHE_NAME = 'binge-sync-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/anime.html',
+  '/manga.html',
   '/movies.html',
   '/series.html',
   '/games.html',
