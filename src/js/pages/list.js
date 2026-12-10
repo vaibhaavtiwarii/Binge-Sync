@@ -5,8 +5,9 @@
  */
 
 import { createPosterCard, renderSkeletonCards, showToast, escapeHtml } from '../main.js';
-import { getMyList, removeEntry } from '../api/listService.js';
+import { getMyList, saveEntry, removeEntry } from '../api/listService.js';
 import { getCurrentUser } from '../api/auth.js';
+import { exportListAsJson, exportListAsCsv, parseImportFile } from '../utils/importExport.js';
 
 let allEntries = [];
 let filteredEntries = [];
@@ -179,6 +180,74 @@ async function init() {
   sortSelect?.addEventListener('change', applyFiltersAndSort);
   gridViewBtn?.addEventListener('click', () => setView('grid'));
   listViewBtn?.addEventListener('click', () => setView('list'));
+
+  // Phase 6: Random Picker
+  const randomBtn = document.getElementById('randomPickerBtn');
+  const randomResult = document.getElementById('randomPickerResult');
+  randomBtn?.addEventListener('click', () => {
+    const planned = allEntries.filter(
+      (e) => e.status === 'plan-to-watch' || e.status === 'plan-to-play'
+    );
+    const pool = planned.length > 0 ? planned : allEntries;
+    if (pool.length === 0) {
+      showToast('Add some titles to your list first!');
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const detailUrl = `/detail.html?type=${encodeURIComponent(pick.type)}&id=${encodeURIComponent(pick.externalId || pick.id)}`;
+    if (randomResult) {
+      randomResult.hidden = false;
+      randomResult.innerHTML = `
+        <div class="compare-banner">
+          <div>
+            <span style="font-size: 0.78rem; color: var(--color-accent); font-weight: 700; text-transform: uppercase;">Tonight's Pick</span>
+            <h3 style="margin: 0.2rem 0;">${escapeHtml(pick.title)}</h3>
+            <p style="margin: 0; color: var(--color-text-secondary); font-size: 0.88rem;">${escapeHtml(pick.type.toUpperCase())} ${pick.year ? `• ${pick.year}` : ''}</p>
+          </div>
+          <a href="${detailUrl}" class="btn btn-primary btn-sm">Open Title →</a>
+        </div>
+      `;
+    }
+  });
+
+  // Phase 6: Export JSON / CSV
+  document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+    if (allEntries.length === 0) return showToast('Your list is empty.');
+    exportListAsJson(allEntries);
+    showToast('Exported list as JSON!', 'success');
+  });
+
+  document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+    if (allEntries.length === 0) return showToast('Your list is empty.');
+    exportListAsCsv(allEntries);
+    showToast('Exported list as CSV!', 'success');
+  });
+
+  // Phase 6: Import MAL / Letterboxd / JSON
+  document.getElementById('importFileInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = parseImportFile(file.name, text);
+      if (imported.length === 0) {
+        showToast('No titles found in that file.');
+        return;
+      }
+      showToast(`Importing ${imported.length} titles...`);
+      for (const item of imported.slice(0, 100)) {
+        await saveEntry(item, { status: item.status, rating: item.rating, progress: item.progress, notes: item.notes });
+      }
+      allEntries = await getMyList();
+      updateStats(allEntries);
+      applyFiltersAndSort();
+      showToast(`Imported ${Math.min(imported.length, 100)} titles!`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Import failed');
+    } finally {
+      e.target.value = '';
+    }
+  });
 }
 
 if (document.readyState === 'loading') {

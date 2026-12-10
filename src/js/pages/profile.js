@@ -3,9 +3,12 @@
  * Handles profile display, tabs (overview, favorites, badges, stats, wrapped, settings), editing
  */
 
+import Chart from 'chart.js/auto';
 import { createPosterCard, showToast, escapeHtml } from '../main.js';
 import { getCurrentUser, getMyProfile } from '../api/auth.js';
 import { getMyList } from '../api/listService.js';
+import { generateTop5ShareCard } from '../utils/shareCard.js';
+import { supabase, isSupabaseConfigured } from '../api/supabaseClient.js';
 import {
   getProfileByUsername,
   getUserListEntries,
@@ -269,37 +272,68 @@ function renderCurrentGrid() {
   });
 }
 
+function getTopFavorites() {
+  const rated = [...sampleListData]
+    .filter((i) => i.rating && i.rating > 0)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+    .slice(0, 10);
+  return rated.length > 0 ? rated : sampleListData.slice(0, 10);
+}
+
 function renderFavoritesGrid() {
   if (!favoritesGrid) return;
   favoritesGrid.innerHTML = '';
-  sampleFavorites.forEach((item, index) => {
+  const topList = getTopFavorites();
+  if (topList.length === 0) {
+    favoritesGrid.innerHTML = `<p style="grid-column: 1 / -1; color: var(--color-text-secondary);">Rate titles in your list to build your Top 10!</p>`;
+    return;
+  }
+  topList.forEach((item, index) => {
     const card = createPosterCard({
       id: item.id,
+      externalId: item.externalId,
       title: item.title,
       year: item.year,
       type: item.type,
       coverUrl: item.coverUrl,
       rating: item.rating,
     });
-    // Add rank badge
     const overlay = card.querySelector('.poster-overlay .poster-info');
     if (overlay) {
       const rankBadge = document.createElement('div');
-      rankBadge.style.cssText = 'position: absolute; top: -12px; left: -12px; width: 28px; height: 28px; border-radius: 50%; background: var(--color-warning); color: var(--color-bg); font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; z-index: 10;';
+      rankBadge.style.cssText = 'position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--color-warning); color: #000; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; z-index: 10;';
       rankBadge.textContent = index + 1;
       card.style.position = 'relative';
       card.insertBefore(rankBadge, card.firstChild);
     }
-    card.style.animationDelay = `${index * 50}ms`;
+    card.style.animationDelay = `${index * 40}ms`;
     card.classList.add('fade-in-up');
     favoritesGrid.appendChild(card);
   });
 }
 
+function computeBadges() {
+  const total = sampleListData.length;
+  const completed = sampleListData.filter((i) => i.status === 'completed' || i.status === 'finished').length;
+  const animeCount = sampleListData.filter((i) => i.type === 'anime').length;
+  const gameCount = sampleListData.filter((i) => i.type === 'game' && (i.status === 'finished' || i.status === 'completed')).length;
+  const ratedCount = sampleListData.filter((i) => i.rating && i.rating > 0).length;
+  const genres = new Set(sampleListData.flatMap((i) => i.genres || []));
+
+  return [
+    { name: 'First Step', description: 'Add your first title', icon: '🎬', earned: total >= 1, progress: Math.min(100, total * 100) },
+    { name: 'Completionist', description: 'Complete 10 titles', icon: '✅', earned: completed >= 10, progress: Math.min(100, Math.round((completed / 10) * 100)) },
+    { name: 'Anime Fan', description: 'Track 10 anime', icon: '🌸', earned: animeCount >= 10, progress: Math.min(100, Math.round((animeCount / 10) * 100)) },
+    { name: 'Game Master', description: 'Finish 5 games', icon: '🎮', earned: gameCount >= 5, progress: Math.min(100, Math.round((gameCount / 5) * 100)) },
+    { name: 'Critic', description: 'Rate 10 titles', icon: '⭐', earned: ratedCount >= 10, progress: Math.min(100, Math.round((ratedCount / 10) * 100)) },
+    { name: 'Genre Explorer', description: 'Explore 8 different genres', icon: '🗺️', earned: genres.size >= 8, progress: Math.min(100, Math.round((genres.size / 8) * 100)) },
+  ];
+}
+
 function renderBadgesGrid() {
   if (!badgesGrid) return;
   badgesGrid.innerHTML = '';
-  sampleBadges.forEach((badge, index) => {
+  computeBadges().forEach((badge) => {
     const card = document.createElement('article');
     card.className = `badge-card ${badge.earned ? 'earned' : 'locked'}`;
     card.setAttribute('role', 'listitem');
@@ -310,30 +344,19 @@ function renderBadgesGrid() {
       border-radius: var(--radius-lg);
       text-align: center;
       transition: all var(--transition-base);
-      opacity: ${badge.earned ? '1' : '0.6'};
+      opacity: ${badge.earned ? '1' : '0.65'};
     `;
-
-    const progressHtml = !badge.earned && badge.progress !== undefined
-      ? `<div style="margin-top: var(--space-sm); font-size: 0.75rem; color: var(--color-text-muted);">Progress: ${badge.progress}%</div>`
-      : '';
 
     card.innerHTML = `
-      <div style="font-size: 3rem; margin-bottom: var(--space-sm); filter: ${badge.earned ? 'none' : 'grayscale(100%)'};">${badge.icon}</div>
+      <div style="font-size: 2.6rem; margin-bottom: var(--space-sm); filter: ${badge.earned ? 'none' : 'grayscale(100%)'};">${badge.icon}</div>
       <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: var(--space-xs); color: ${badge.earned ? 'var(--color-text)' : 'var(--color-text-muted)'};">${escapeHtml(badge.name)}</h4>
       <p style="font-size: 0.8125rem; color: var(--color-text-secondary); margin-bottom: var(--space-sm);">${escapeHtml(badge.description)}</p>
-      ${badge.earned ? `<p style="font-size: 0.7rem; color: var(--color-success); font-weight: 500;">✓ Earned ${new Date(badge.earnedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>` : progressHtml}
-    `;
-
-    card.addEventListener('mouseenter', () => {
-      if (badge.earned) {
-        card.style.transform = 'translateY(-4px)';
-        card.style.boxShadow = 'var(--shadow-lg)';
+      ${
+        badge.earned
+          ? `<p style="font-size: 0.75rem; color: var(--color-success); font-weight: 600;">✓ Unlocked</p>`
+          : `<div style="font-size: 0.75rem; color: var(--color-text-muted);">Progress: ${badge.progress}%</div>`
       }
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'none';
-      card.style.boxShadow = 'none';
-    });
+    `;
 
     badgesGrid.appendChild(card);
   });
@@ -446,11 +469,70 @@ function renderStatsGenres() {
     `).join('');
 }
 
+let typeChartInstance = null;
+let ratingChartInstance = null;
+
+function renderCharts() {
+  const typeCanvas = document.getElementById('typeChartCanvas');
+  const ratingCanvas = document.getElementById('ratingChartCanvas');
+  if (!typeCanvas || !ratingCanvas) return;
+
+  const typeCounts = { anime: 0, movie: 0, series: 0, game: 0 };
+  sampleListData.forEach((i) => {
+    if (typeCounts[i.type] !== undefined) typeCounts[i.type]++;
+  });
+
+  if (typeChartInstance) typeChartInstance.destroy();
+  typeChartInstance = new Chart(typeCanvas, {
+    type: 'doughnut',
+    data: {
+      labels: ['Anime', 'Movies', 'Series', 'Games'],
+      datasets: [{
+        data: [typeCounts.anime, typeCounts.movie, typeCounts.series, typeCounts.game],
+        backgroundColor: ['#ff3366', '#6366f1', '#2ecc71', '#f39c12'],
+        borderWidth: 0,
+      }],
+    },
+    options: {
+      plugins: { legend: { labels: { color: '#9ca3b8' } } },
+    },
+  });
+
+  const buckets = [0, 0, 0, 0, 0]; // 1-2, 3-4, 5-6, 7-8, 9-10
+  sampleListData.forEach((i) => {
+    if (!i.rating) return;
+    const idx = Math.min(4, Math.max(0, Math.floor((i.rating - 1) / 2)));
+    buckets[idx]++;
+  });
+
+  if (ratingChartInstance) ratingChartInstance.destroy();
+  ratingChartInstance = new Chart(ratingCanvas, {
+    type: 'bar',
+    data: {
+      labels: ['1–2', '3–4', '5–6', '7–8', '9–10'],
+      datasets: [{
+        label: 'Titles',
+        data: buckets,
+        backgroundColor: '#ff3366',
+        borderRadius: 8,
+      }],
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9ca3b8' }, grid: { display: false } },
+        y: { ticks: { color: '#9ca3b8', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+      },
+    },
+  });
+}
+
 function renderAllStats() {
   renderStatsByType();
   renderStatsByStatus();
   renderStatsRatings();
   renderStatsGenres();
+  renderCharts();
 }
 
 // ========================================
@@ -585,9 +667,58 @@ function initSettingsForm() {
 // Action Buttons
 // ========================================
 
-function handlePinFavorites() {
-  // In a real app, this would update a "pinnedToProfile" field on the backend
-  alert('Top 10 pinned to your public profile! (Demo mode)');
+async function handlePinFavorites() {
+  const top10 = getTopFavorites().map((i) => ({
+    id: i.id,
+    title: i.title,
+    type: i.type,
+    year: i.year,
+    coverUrl: i.coverUrl,
+    rating: i.rating,
+  }));
+  if (isSupabaseConfigured && supabase && isOwnProfile) {
+    const authUser = await getCurrentUser();
+    if (authUser) {
+      await supabase.from('profiles').update({ pinned_favorites: top10 }).eq('id', authUser.id);
+      showToast('Top 10 pinned to your public profile!', 'success');
+      return;
+    }
+  }
+  showToast('Sign in to pin your Top 10 to your public profile.');
+}
+
+function renderWrappedSummary() {
+  const wrappedContent = document.getElementById('wrappedContent');
+  if (!wrappedContent) return;
+  const total = sampleListData.length;
+  if (total === 0) {
+    showToast('Add some titles to your list first!');
+    return;
+  }
+  const hours = Math.round(calculateTotalHours(sampleListData));
+  const rated = sampleListData.filter((i) => i.rating > 0);
+  const avgRating = rated.length
+    ? (rated.reduce((s, i) => s + i.rating, 0) / rated.length).toFixed(1)
+    : '—';
+  const topTitle = getTopFavorites()[0];
+
+  const typeCounts = {};
+  sampleListData.forEach((i) => { typeCounts[i.type] = (typeCounts[i.type] || 0) + 1; });
+  const topType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'anime';
+
+  wrappedContent.innerHTML = `
+    <div class="compare-banner" style="flex-direction: column; text-align: center; padding: 2rem;">
+      <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 700; text-transform: uppercase;">${new Date().getFullYear()} Binge Sync Wrapped</span>
+      <h2 style="font-size: 2rem; margin: 0.4rem 0;">@${escapeHtml(currentUser.username)}</h2>
+      <div class="stats-grid" style="width: 100%; margin: 1.5rem 0;">
+        <div class="stat-card"><span class="stat-value">${total}</span><span class="stat-label">Titles Tracked</span></div>
+        <div class="stat-card"><span class="stat-value">${hours}</span><span class="stat-label">Hours Binged</span></div>
+        <div class="stat-card"><span class="stat-value">${escapeHtml(topType.toUpperCase())}</span><span class="stat-label">Top Category</span></div>
+        <div class="stat-card"><span class="stat-value">${avgRating}</span><span class="stat-label">Avg Rating</span></div>
+      </div>
+      ${topTitle ? `<p style="font-size: 1.05rem;">Your #1 title: <strong style="color: var(--color-accent);">${escapeHtml(topTitle.title)}</strong> ${topTitle.rating ? `(★ ${topTitle.rating})` : ''}</p>` : ''}
+    </div>
+  `;
 }
 
 function handleViewPublicProfile() {
@@ -670,6 +801,25 @@ function initEventListeners() {
   pinFavoritesBtn?.addEventListener('click', handlePinFavorites);
   viewPublicProfileBtn?.addEventListener('click', handleViewPublicProfile);
   shareProfileBtn?.addEventListener('click', handleShareProfile);
+
+  document.getElementById('downloadTop5CardBtn')?.addEventListener('click', async () => {
+    const top = getTopFavorites();
+    if (top.length === 0) return showToast('Add or rate titles to generate your Top 5 card!');
+    const blob = await generateTop5ShareCard({
+      username: currentUser.username,
+      displayName: currentUser.displayName,
+      items: top,
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `binge-sync-top5-${currentUser.username}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Top 5 share card downloaded!', 'success');
+  });
+
+  document.getElementById('generateWrappedBtn')?.addEventListener('click', renderWrappedSummary);
 }
 
 // ========================================

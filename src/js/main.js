@@ -537,10 +537,43 @@ async function initNavbarAuth() {
   }
 }
 
+function initPWA() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    const navContainer = document.querySelector('.nav-container');
+    const themeToggle = document.getElementById('themeToggle');
+    if (!navContainer || !themeToggle || document.getElementById('installPwaBtn')) return;
+
+    const installBtn = document.createElement('button');
+    installBtn.id = 'installPwaBtn';
+    installBtn.type = 'button';
+    installBtn.className = 'btn btn-primary btn-sm';
+    installBtn.textContent = 'Install App';
+    installBtn.style.marginRight = '0.5rem';
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.remove();
+    });
+
+    navContainer.insertBefore(installBtn, themeToggle);
+  });
+}
+
 function init() {
   // Apply theme
   applyTheme(getPreferredTheme());
   initNavbarAuth();
+  initPWA();
 
   // Theme toggle
   const themeToggle = document.getElementById('themeToggle');

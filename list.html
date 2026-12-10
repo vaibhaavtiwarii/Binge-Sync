@@ -6,6 +6,8 @@
   <meta name="description" content="Your personal list on Binge Sync. Track anime, movies, series, and games with status, ratings, and progress.">
   <title>My List - Binge Sync</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b0d11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -100,6 +102,19 @@
             </div>
           </div>
         </div>
+
+        <!-- Phase 6 Tools: Random Picker, Export & Import -->
+        <div class="list-tools-bar" style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: var(--space-lg); align-items: center;">
+          <button type="button" class="btn btn-primary btn-sm" id="randomPickerBtn">🎲 Pick Random</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV</button>
+          <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+            Import (MAL / Letterboxd)
+            <input type="file" id="importFileInput" accept=".json,.csv,.xml" hidden>
+          </label>
+        </div>
+
+        <div id="randomPickerResult" hidden style="margin-bottom: var(--space-lg);"></div>
 
         <!-- Stats Summary -->
         <div class="stats-grid" id="listStats" style="margin-bottom: var(--space-lg);" role="region" aria-label="List statistics">
