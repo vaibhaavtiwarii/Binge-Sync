@@ -14,6 +14,7 @@ import {
 const loginTab = document.getElementById('loginTab');
 const signupTab = document.getElementById('signupTab');
 const usernameField = document.getElementById('usernameField');
+const emailLabel = document.getElementById('emailLabel');
 const authUsername = document.getElementById('authUsername');
 const authEmail = document.getElementById('authEmail');
 const authPassword = document.getElementById('authPassword');
@@ -35,6 +36,11 @@ function setMode(nextMode) {
   signupTab.setAttribute('aria-selected', String(isSignup));
   usernameField.hidden = !isSignup;
   authUsername.required = isSignup;
+  if (emailLabel) emailLabel.textContent = isSignup ? 'Email' : 'Username or Email';
+  if (authEmail) {
+    authEmail.type = isSignup ? 'email' : 'text';
+    authEmail.placeholder = isSignup ? 'you@example.com' : 'e.g. grey or you@example.com';
+  }
   authSubmitBtn.textContent = isSignup ? 'Create Account' : 'Log In';
   authError.hidden = true;
   authSuccess.hidden = true;

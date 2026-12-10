@@ -909,13 +909,22 @@ async function init() {
       showToast(err.message || 'Could not load profile');
     }
   } else if (authUser) {
+    const fallbackName =
+      authUser.user_metadata?.username ||
+      authUser.user_metadata?.full_name ||
+      (authUser.email ? authUser.email.split('@')[0] : 'binger');
+    currentUser.id = authUser.id;
+    currentUser.username = fallbackName.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    currentUser.displayName = authUser.user_metadata?.full_name || fallbackName;
+    currentUser.bio = 'Binge Sync member';
+
     const profile = await getMyProfile();
     if (profile) {
       currentUser.id = profile.id;
       currentUser.username = profile.username;
       currentUser.displayName = profile.display_name || profile.username;
       currentUser.avatar = profile.avatar_url || currentUser.avatar;
-      currentUser.bio = profile.bio || '';
+      currentUser.bio = profile.bio || 'Binge Sync member';
       currentUser.privacy = profile.privacy || 'public';
     }
     const [entries, followData] = await Promise.all([

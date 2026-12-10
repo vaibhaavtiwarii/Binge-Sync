@@ -117,6 +117,7 @@ security definer set search_path = public
 as $$
 declare
   raw_name text;
+  base_username text;
   clean_username text;
 begin
   raw_name := coalesce(
@@ -124,8 +125,13 @@ begin
     split_part(new.email, '@', 1),
     'binger'
   );
-  clean_username := lower(regexp_replace(raw_name, '[^a-zA-Z0-9_]', '_', 'g'))
-    || '_' || substr(replace(new.id::text, '-', ''), 1, 4);
+  base_username := lower(regexp_replace(raw_name, '[^a-zA-Z0-9_]', '_', 'g'));
+
+  if exists (select 1 from public.profiles where username = base_username) then
+    clean_username := base_username || '_' || substr(replace(new.id::text, '-', ''), 1, 4);
+  else
+    clean_username := base_username;
+  end if;
 
   insert into public.profiles (id, username, display_name, avatar_url)
   values (
@@ -138,6 +144,21 @@ begin
 
   return new;
 end;
+$$;
+
+-- Lookup email by username for Username + Password login
+create or replace function public.get_email_by_username(p_username text)
+returns text
+language sql
+stable
+security definer set search_path = public, auth
+as $$
+  select u.email
+  from public.profiles p
+  join auth.users u on u.id = p.id
+  where lower(p.username) = lower(trim(p_username))
+     or lower(p.display_name) = lower(trim(p_username))
+  limit 1;
 $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
@@ -186,6 +207,11 @@ $$;
 create policy "Public or allowed profiles are viewable"
   on public.profiles for select
   using (public.can_view_user(id));
+
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  to authenticated
+  with check (auth.uid() = id);
 
 create policy "Users can update own profile"
   on public.profiles for update

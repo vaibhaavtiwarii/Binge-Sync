@@ -569,9 +569,24 @@ function initPWA() {
   });
 }
 
+function enhanceBrandLogo() {
+  const iconSvg = `<svg class="logo-mark" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="bsNavGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff3366"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="#121722" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+    <path d="M18 22a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8V22z" fill="none" stroke="url(#bsNavGrad)" stroke-width="5"/>
+    <polygon points="27,23 42,32 27,41" fill="#ffffff"/>
+  </svg>`;
+
+  document.querySelectorAll('.logo').forEach((logo) => {
+    if (logo.querySelector('.logo-mark')) return;
+    logo.insertAdjacentHTML('afterbegin', iconSvg);
+  });
+}
+
 function init() {
   // Apply theme
   applyTheme(getPreferredTheme());
+  enhanceBrandLogo();
   initNavbarAuth();
   initPWA();
 

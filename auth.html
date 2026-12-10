@@ -58,12 +58,12 @@
         <form id="authForm" class="auth-form">
           <label class="form-field" id="usernameField" hidden>
             <span>Username</span>
-            <input type="text" id="authUsername" class="form-input" placeholder="e.g. vaibhav_binge" minlength="3" maxlength="24">
+            <input type="text" id="authUsername" class="form-input" placeholder="e.g. grey" minlength="3" maxlength="24">
           </label>
 
-          <label class="form-field">
-            <span>Email</span>
-            <input type="email" id="authEmail" class="form-input" placeholder="you@example.com" required>
+          <label class="form-field" id="emailField">
+            <span id="emailLabel">Username or Email</span>
+            <input type="text" id="authEmail" class="form-input" placeholder="e.g. grey or you@example.com" required autocomplete="username">
           </label>
 
           <label class="form-field">
