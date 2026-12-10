@@ -577,8 +577,24 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (min-width: 768px) {
   .category-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: var(--space-md);
+  }
+}
+
+@media (max-width: 767px) {
+  .category-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .category-card:last-child:nth-child(odd) .category-icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
   }
 }
 
