@@ -64,17 +64,19 @@ export async function updateMyProfile({ displayName, username, bio, avatarUrl, p
   const user = await getCurrentUser();
   if (!user) throw new Error('You must be signed in.');
 
-  const updates = { updated_at: new Date().toISOString() };
-  if (displayName !== undefined) updates.display_name = displayName;
-  if (username !== undefined) updates.username = username;
-  if (bio !== undefined) updates.bio = bio;
-  if (avatarUrl !== undefined) updates.avatar_url = avatarUrl;
-  if (privacy !== undefined) updates.privacy = privacy;
+  const payload = {
+    id: user.id,
+    updated_at: new Date().toISOString(),
+  };
+  if (displayName !== undefined) payload.display_name = displayName;
+  if (username !== undefined) payload.username = username;
+  if (bio !== undefined) payload.bio = bio;
+  if (avatarUrl !== undefined) payload.avatar_url = avatarUrl;
+  if (privacy !== undefined) payload.privacy = privacy;
 
   const { data, error } = await supabase
     .from('profiles')
-    .update(updates)
-    .eq('id', user.id)
+    .upsert(payload, { onConflict: 'id' })
     .select()
     .single();
 

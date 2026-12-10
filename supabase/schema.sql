@@ -215,7 +215,14 @@ create policy "Users can insert own profile"
 
 create policy "Users can update own profile"
   on public.profiles for update
-  using (auth.uid() = id);
+  to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Ensure authenticated & anon roles have table permissions (RLS still enforces row ownership)
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
 
 -- TITLES policies (shared cache readable by all, insert/update by signed-in users)
 create policy "Titles are readable by everyone"

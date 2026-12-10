@@ -580,12 +580,86 @@ function switchTab(tabName) {
 // Modal Management
 // ========================================
 
+const DEFAULT_AVATARS = [
+  'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=cyber&backgroundColor=0b0f14',
+  'https://api.dicebear.com/7.x/adventurer-neutral/svg?seed=shinobi&backgroundColor=1a1025',
+  'https://api.dicebear.com/7.x/fun-emoji/svg?seed=binge&backgroundColor=121822',
+  'https://api.dicebear.com/7.x/lorelei/svg?seed=astra&backgroundColor=0f172a',
+  'https://api.dicebear.com/7.x/pixel-art/svg?seed=arcade&backgroundColor=161a24',
+  'https://api.dicebear.com/7.x/thumbs/svg?seed=sync&backgroundColor=192230',
+];
+
+function renderAvatarPresets(selectedUrl = '') {
+  const grid = document.getElementById('avatarPresetsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const presets = [...DEFAULT_AVATARS];
+  if (isCreatorUsername(currentUser.username)) {
+    presets.unshift(getCreatorAvatarFallback(currentUser.username));
+  }
+
+  presets.forEach((url) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `avatar-preset-btn ${selectedUrl === url ? 'selected' : ''}`;
+    btn.innerHTML = `<img src="${escapeHtml(url)}" alt="Avatar preset" width="52" height="52">`;
+    btn.addEventListener('click', () => {
+      editAvatarUrl.value = url;
+      renderAvatarPresets(url);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function cropImageToSquareDataUrl(file, size = 320) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function openEditProfileModal() {
-  // Populate form with current data
   editDisplayName.value = currentUser.displayName;
   editUsername.value = currentUser.username;
   editBio.value = currentUser.bio;
-  editAvatarUrl.value = '';
+  editAvatarUrl.value = currentUser.avatar || '';
+  renderAvatarPresets(currentUser.avatar);
+
+  const fileInput = document.getElementById('avatarFileInput');
+  if (fileInput && !fileInput.dataset.bound) {
+    fileInput.dataset.bound = '1';
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const cropped = await cropImageToSquareDataUrl(file, 320);
+        editAvatarUrl.value = cropped;
+        renderAvatarPresets('');
+        showToast('Photo cropped to 320×320! Click Save to apply.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not process image');
+      }
+    });
+  }
 
   editProfileModal.hidden = false;
   document.body.style.overflow = 'hidden';

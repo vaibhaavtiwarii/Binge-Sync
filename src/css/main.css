@@ -2011,3 +2011,35 @@ h1, h2, h3, h4, h5, h6 {
   border: 3px solid var(--color-accent) !important;
   box-shadow: 0 0 22px rgba(255, 51, 102, 0.45) !important;
 }
+
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 0.6rem;
+}
+
+.avatar-preset-btn {
+  width: 56px;
+  height: 56px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-card);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.avatar-preset-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-preset-btn.selected,
+.avatar-preset-btn:hover {
+  border-color: var(--color-accent);
+  transform: scale(1.06);
+}
