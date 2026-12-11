@@ -67,7 +67,7 @@
 
           <!-- Avatar -->
           <div class="profile-avatar-wrapper" style="position: relative;">
-            <img id="profileAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=vaibhav" alt="" width="120" height="120" style="
+            <img id="profileAvatar" src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=bingesync&backgroundColor=0b0f14" alt="" width="120" height="120" style="
               width: 120px;
               height: 120px;
               border-radius: 50%;
@@ -90,29 +90,29 @@
 
           <!-- Name & Username -->
           <div class="profile-name-section">
-            <h1 id="profileDisplayName" class="profile-display-name" style="font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; margin: 0;">Vaibhav</h1>
-            <p id="profileUsername" class="profile-username" style="font-size: 1rem; color: var(--color-text-secondary); margin: 0;">@vaibhav_binge</p>
+            <h1 id="profileDisplayName" class="profile-display-name" style="font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; margin: 0;">Loading...</h1>
+            <p id="profileUsername" class="profile-username" style="font-size: 1rem; color: var(--color-text-secondary); margin: 0;">@...</p>
           </div>
 
           <!-- Bio -->
-          <p id="profileBio" class="profile-bio" style="max-width: 500px; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.6; margin: 0;">Anime & games enthusiast. Currently watching: Frieren, Playing: BG3</p>
+          <p id="profileBio" class="profile-bio" style="max-width: 500px; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.6; margin: 0;">Binge Sync member</p>
 
           <!-- Stats Row -->
           <div class="profile-stats-row" style="display: flex; gap: var(--space-xl); flex-wrap: wrap; justify-content: center; padding-top: var(--space-md); border-top: 1px solid var(--color-border); width: 100%; max-width: 500px;">
             <div class="stat-item" style="text-align: center;">
-              <span id="statTitles" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-accent);">10</span>
+              <span id="statTitles" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-accent);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Titles</span>
             </div>
             <div class="stat-item" style="text-align: center;">
-              <span id="statHours" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-accent);">245</span>
+              <span id="statHours" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-accent);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Hours</span>
             </div>
             <div class="stat-item" style="text-align: center;">
-              <span id="statCompleted" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-success);">7</span>
+              <span id="statCompleted" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-success);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Completed</span>
             </div>
             <div class="stat-item" style="text-align: center;">
-              <span id="statFriends" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-warning);">3</span>
+              <span id="statFriends" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-warning);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Friends</span>
             </div>
           </div>
@@ -253,19 +253,19 @@
             <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: var(--space-lg);">Profile</h3>
             <div class="form-group" style="margin-bottom: var(--space-md);">
               <label for="setDisplayName" style="display: block; font-weight: 500; margin-bottom: var(--space-xs);">Display Name</label>
-              <input type="text" id="setDisplayName" class="form-input" value="Vaibhav" maxlength="50" style="width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem;">
+              <input type="text" id="setDisplayName" class="form-input" value="" placeholder="Your display name" maxlength="50" style="width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem;">
             </div>
             <div class="form-group" style="margin-bottom: var(--space-md);">
               <label for="setUsername" style="display: block; font-weight: 500; margin-bottom: var(--space-xs);">Username</label>
               <div style="display: flex; align-items: center; gap: var(--space-sm);">
                 <span style="color: var(--color-text-secondary);">@</span>
-                <input type="text" id="setUsername" class="form-input" value="vaibhav_binge" maxlength="30" pattern="[a-zA-Z0-9_]+" style="flex: 1; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem;">
+                <input type="text" id="setUsername" class="form-input" value="" placeholder="username" maxlength="30" pattern="[a-zA-Z0-9_]+" style="flex: 1; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem;">
               </div>
               <small style="color: var(--color-text-muted);">Letters, numbers, and underscores only. This is your public profile URL: /u/username</small>
             </div>
             <div class="form-group" style="margin-bottom: var(--space-md);">
               <label for="setBio" style="display: block; font-weight: 500; margin-bottom: var(--space-xs);">Bio</label>
-              <textarea id="setBio" class="form-input" maxlength="200" rows="3" style="width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem; resize: vertical;">Anime & games enthusiast. Currently watching: Frieren, Playing: BG3</textarea>
+              <textarea id="setBio" class="form-input" maxlength="200" rows="3" placeholder="Tell friends what you're watching or playing..." style="width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 1rem; resize: vertical;"></textarea>
             </div>
           </section>
 

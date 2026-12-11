@@ -811,12 +811,14 @@ function renderWrappedSummary() {
 }
 
 function handleViewPublicProfile() {
-  // Navigate to public profile URL
-  window.location.href = `/u/${currentUser.username}`;
+  const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+  window.location.href = isNative
+    ? `/profile.html?u=${encodeURIComponent(currentUser.username)}`
+    : `/u/${encodeURIComponent(currentUser.username)}`;
 }
 
 function handleShareProfile() {
-  const url = `${window.location.origin}/u/${currentUser.username}`;
+  const url = `https://binge-sync-one.vercel.app/u/${encodeURIComponent(currentUser.username)}`;
   if (navigator.share) {
     navigator.share({
       title: `${currentUser.displayName}'s Binge Sync Profile`,
@@ -930,7 +932,13 @@ async function init() {
 
   if (targetUsername) {
     try {
-      const profile = await getProfileByUsername(targetUsername);
+      let profile = await getProfileByUsername(targetUsername);
+      if (!profile && authUser) {
+        const myProf = await getMyProfile();
+        if (myProf && myProf.username.toLowerCase() === targetUsername.toLowerCase()) {
+          profile = myProf;
+        }
+      }
       if (!profile) {
         const main = document.getElementById('main-content');
         if (main) {
