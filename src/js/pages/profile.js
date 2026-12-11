@@ -116,8 +116,45 @@ const profileUsername = document.getElementById('profileUsername');
 const profileBio = document.getElementById('profileBio');
 const statTitles = document.getElementById('statTitles');
 const statHours = document.getElementById('statHours');
-const statCompleted = document.getElementById('statCompleted');
+const statRank = document.getElementById('statRank');
+const statRankItem = document.getElementById('statRankItem');
+const rankPopover = document.getElementById('rankPopover');
+const rankPopoverTitle = document.getElementById('rankPopoverTitle');
+const rankPopoverSub = document.getElementById('rankPopoverSub');
+const rankSakugaProgress = document.getElementById('rankSakugaProgress');
 const statFriends = document.getElementById('statFriends');
+
+const RANK_TIERS = [
+  { name: 'Rookie', minHours: 0 },
+  { name: 'Casual', minHours: 10 },
+  { name: 'Binger', minHours: 30 },
+  { name: 'Veteran', minHours: 75 },
+  { name: 'Elite', minHours: 150 },
+  { name: 'Legend', minHours: 300 },
+];
+
+function getRankProgress(hours) {
+  let current = RANK_TIERS[0];
+  let next = RANK_TIERS[1];
+  for (let i = 0; i < RANK_TIERS.length; i++) {
+    if (hours >= RANK_TIERS[i].minHours) {
+      current = RANK_TIERS[i];
+      next = RANK_TIERS[i + 1] || null;
+    }
+  }
+  if (!next) {
+    return { current, next: null, ratio: 1, label: `${current.name} (Max Rank)`, sub: `${hours}h+` };
+  }
+  const span = next.minHours - current.minHours;
+  const ratio = Math.min(1, Math.max(0, (hours - current.minHours) / span));
+  return {
+    current,
+    next,
+    ratio,
+    label: `${current.name} → ${next.name}`,
+    sub: `${hours}h / ${next.minHours}h`,
+  };
+}
 
 // ========================================
 // Utility Functions
@@ -207,10 +244,40 @@ function renderProfileHeader() {
   const totalTitles = sampleListData.length;
   const totalHours = Math.round(calculateTotalHours(sampleListData));
   const friendsCount = friendsTotalCount;
+  const rankInfo = getRankProgress(totalHours);
 
   if (statTitles) statTitles.textContent = totalTitles;
   if (statHours) statHours.textContent = formatNumber(totalHours);
+  if (statRank) statRank.textContent = rankInfo.current.name;
+  if (rankPopoverTitle) rankPopoverTitle.textContent = rankInfo.label;
+  if (rankPopoverSub) rankPopoverSub.textContent = rankInfo.sub;
   if (statFriends) statFriends.textContent = friendsCount;
+
+  // Bind hover / focus / tap for Rank Sakuga Progress popover
+  if (statRankItem && rankPopover && !statRankItem.dataset.bound) {
+    statRankItem.dataset.bound = '1';
+    const showRankBar = () => {
+      rankPopover.hidden = false;
+      const latestHours = Math.round(calculateTotalHours(sampleListData));
+      const latest = getRankProgress(latestHours);
+      if (rankSakugaProgress && typeof rankSakugaProgress.set === 'function') {
+        rankSakugaProgress.reset?.();
+        requestAnimationFrame(() => rankSakugaProgress.set(latest.ratio));
+      }
+    };
+    const hideRankBar = () => {
+      rankPopover.hidden = true;
+    };
+    statRankItem.addEventListener('mouseenter', showRankBar);
+    statRankItem.addEventListener('mouseleave', hideRankBar);
+    statRankItem.addEventListener('focusin', showRankBar);
+    statRankItem.addEventListener('focusout', hideRankBar);
+    statRankItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (rankPopover.hidden) showRankBar();
+      else hideRankBar();
+    });
+  }
 
   // Animate counters
   animateStatCounters();

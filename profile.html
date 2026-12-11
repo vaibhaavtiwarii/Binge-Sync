@@ -107,6 +107,19 @@
               <span id="statHours" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-accent);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Hours</span>
             </div>
+            <div class="stat-item rank-stat-item" id="statRankItem" tabindex="0" style="text-align: center; position: relative; cursor: pointer;">
+              <span id="statRank" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--color-success);">Rookie</span>
+              <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Rank ▾</span>
+              <div class="rank-popover" id="rankPopover" role="tooltip" hidden>
+                <div class="rank-popover-header">
+                  <strong id="rankPopoverTitle">Rookie → Casual</strong>
+                  <span id="rankPopoverSub">0h / 10h</span>
+                </div>
+                <div class="sakuga-progress-stage rank-sakuga-stage">
+                  <sakuga-progress id="rankSakugaProgress" label="Progress to next rank"></sakuga-progress>
+                </div>
+              </div>
+            </div>
             <div class="stat-item" style="text-align: center;">
               <span id="statFriends" class="stat-value" style="display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--color-warning);">0</span>
               <span class="stat-label" style="font-size: 0.8125rem; color: var(--color-text-secondary);">Friends</span>
@@ -375,6 +388,7 @@
     </div>
   </div>
 
+  <script src="/progress.js"></script>
   <script src="/sakuga-vfx/button.js"></script>
   <script src="/sakuga-vfx/toggle.js"></script>
   <script src="/sakuga-vfx/toast.js"></script>
