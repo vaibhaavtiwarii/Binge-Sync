@@ -158,7 +158,7 @@ async function renderDetail(item) {
                   </div>
                 </label>
                 ${
-                  item.type === 'series'
+                  item.type === 'series' || item.type === 'anime'
                     ? `<label class="form-field">
                         <span>Season</span>
                         <input type="number" id="trackSeason" class="form-input" min="1" ${item.seasons ? `max="${item.seasons}"` : ''} value="${currentSeason}">

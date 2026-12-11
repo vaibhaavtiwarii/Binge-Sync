@@ -110,14 +110,17 @@ function renderEntries() {
       const row = document.createElement('article');
       row.className = 'list-row';
       const detailUrl = `/detail.html?type=${encodeURIComponent(item.type)}&id=${encodeURIComponent(item.externalId || item.id)}`;
+      const epText = item.episodes
+        ? `${item.progress || 0} / ${item.episodes} ${item.type === 'manga' ? 'ch' : 'ep'}`
+        : item.progress
+        ? `${item.progress} ${item.type === 'manga' ? 'ch' : 'ep'}`
+        : '—';
       const progressText =
         item.type === 'game'
           ? `${item.progress || 0} hrs`
-          : item.episodes
-          ? `${item.progress || 0} / ${item.episodes} ep`
-          : item.progress
-          ? `${item.progress} ep`
-          : '—';
+          : (item.type === 'anime' || item.type === 'series') && item.seasonProgress > 1
+          ? `S${item.seasonProgress} • ${epText}`
+          : epText;
 
       row.innerHTML = `
         <a href="${detailUrl}" class="list-row-thumb-link">

@@ -7,6 +7,33 @@
 import { createPosterCard, renderSkeletonCards, escapeHtml } from '../main.js';
 import { getLocalList } from '../api/cache.js';
 
+/**
+ * Strip season/part suffixes so the browse grid shows the main title once
+ * instead of repeating Season 2, Season 3, Part 2, Final Season, etc.
+ */
+function getBaseTitleKey(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/\b(the\s+)?final\s+season.*$/i, '')
+    .replace(/\bseason\s+\d+.*$/i, '')
+    .replace(/\b\d+(st|nd|rd|th)\s+season.*$/i, '')
+    .replace(/\bpart\s+(\d+|[ivx]+).*$/i, '')
+    .replace(/\bcour\s+\d+.*$/i, '')
+    .replace(/[:\-–]\s*(season|part|cour)\s+.*$/i, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function deduplicateByBaseTitle(items) {
+  const seen = new Set();
+  return items.filter((item) => {
+    const key = getBaseTitleKey(item.title) || item.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function initBrowsePage({
   label,
   gridId,
@@ -68,7 +95,7 @@ export function initBrowsePage({
         sort,
       });
 
-      let items = result.items || [];
+      let items = deduplicateByBaseTitle(result.items || []);
 
       // Filter by "My Status" using the user's saved list
       if (status) {

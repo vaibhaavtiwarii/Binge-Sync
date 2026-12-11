@@ -91,7 +91,7 @@ export async function fetchAnimeList({ page = 1, query = '', genre = '', sort = 
           lastPage
           hasNextPage
         }
-        media(type: ANIME, isAdult: false, sort: $sort, search: $search, genre: $genre, seasonYear: $seasonYear) {
+        media(type: ANIME, isAdult: false, ${query ? '' : 'format_in: [TV, MOVIE],'} sort: $sort, search: $search, genre: $genre, seasonYear: $seasonYear) {
           id
           title { english romaji }
           seasonYear
