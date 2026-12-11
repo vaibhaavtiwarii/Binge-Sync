@@ -157,10 +157,25 @@ function getStatusLabel(status) {
 
 function calculateTotalHours(list) {
   return list.reduce((sum, item) => {
-    if (!item.progress) return sum;
-    // For games, progress.current is hours; for anime/series, convert episodes to hours (20min per ep)
-    if (item.type === 'game') return sum + (item.progress.current || 0);
-    return sum + ((item.progress.current || 0) * 20 / 60);
+    const rawProg = typeof item.progress === 'object' && item.progress !== null
+      ? Number(item.progress.current || 0)
+      : Number(item.progress || 0);
+    const isDone = item.status === 'completed' || item.status === 'finished';
+
+    if (item.type === 'game') {
+      return sum + rawProg;
+    }
+    if (item.type === 'movie') {
+      return sum + (isDone ? 2 : item.status === 'watching' ? 1 : 0);
+    }
+    if (item.type === 'manga') {
+      const chaps = rawProg || (isDone && item.episodes ? Number(item.episodes) : 0);
+      return sum + (chaps * 8) / 60; // ~8 min per chapter
+    }
+    // Anime & Series
+    const eps = rawProg || (isDone && item.episodes ? Number(item.episodes) : 0);
+    const minsPerEp = item.type === 'series' ? 45 : 24;
+    return sum + (eps * minsPerEp) / 60;
   }, 0);
 }
 
@@ -191,12 +206,10 @@ function renderProfileHeader() {
   // Stats
   const totalTitles = sampleListData.length;
   const totalHours = Math.round(calculateTotalHours(sampleListData));
-  const completedCount = sampleListData.filter(i => i.status === 'completed' || i.status === 'finished').length;
   const friendsCount = friendsTotalCount;
 
   if (statTitles) statTitles.textContent = totalTitles;
   if (statHours) statHours.textContent = formatNumber(totalHours);
-  if (statCompleted) statCompleted.textContent = completedCount;
   if (statFriends) statFriends.textContent = friendsCount;
 
   // Animate counters
@@ -207,7 +220,6 @@ function animateStatCounters() {
   const counters = [
     { el: statTitles, target: sampleListData.length },
     { el: statHours, target: Math.round(calculateTotalHours(sampleListData)) },
-    { el: statCompleted, target: sampleListData.filter(i => i.status === 'completed' || i.status === 'finished').length },
     { el: statFriends, target: friendsTotalCount },
   ];
 
