@@ -111,7 +111,7 @@ export async function fetchAnimeList({ page = 1, query = '', genre = '', sort = 
   const json = await anilistFetch(gql, variables);
   const pageData = json.data?.Page;
   return {
-    items: (pageData?.media || []).map(normalizeAniListAnime),
+    items: (pageData?.media || []).map((m) => normalizeAniListAnime(m, 'anime')),
     hasNextPage: Boolean(pageData?.pageInfo?.hasNextPage),
     totalPages: pageData?.pageInfo?.lastPage || page,
   };

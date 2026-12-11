@@ -114,14 +114,55 @@ export async function getMyList() {
       updatedAt: row.updated_at,
     }));
 
+/**
+ * Auto-heal any broken type from earlier bugs and sync local-only entries to Supabase.
+ */
+function normalizeEntryType(entry) {
+  const valid = ['anime', 'manga', 'movie', 'series', 'game'];
+  if (valid.includes(entry.type)) return entry;
+  const prefix = String(entry.id || '').split('-')[0];
+  const fixedType = valid.includes(prefix) ? prefix : 'anime';
+  return { ...entry, type: fixedType };
+}
+
+async function syncPendingLocalToCloud(user, localEntries, cloudIds) {
+  const pending = localEntries.filter((e) => e && e.id && !cloudIds.has(e.id));
+  if (pending.length === 0) return;
+
+  for (const raw of pending.slice(0, 30)) {
+    const item = normalizeEntryType(raw);
+    await upsertTitleInCloud(item);
+    await supabase.from('list_entries').upsert(
+      {
+        user_id: user.id,
+        title_id: item.id,
+        status: item.status || (item.type === 'game' ? 'plan-to-play' : 'plan-to-watch'),
+        rating: item.rating ?? null,
+        progress: Number(item.progress || 0),
+        season_progress: item.seasonProgress || 1,
+        started_at: item.startedAt || null,
+        finished_at: item.finishedAt || null,
+        notes: item.notes || '',
+        updated_at: item.updatedAt || new Date().toISOString(),
+      },
+      { onConflict: 'user_id,title_id' }
+    );
+  }
+}
+
   // Merge any local entries that haven't synced to cloud yet so nothing ever disappears
+  const cloudIds = new Set(cloudEntries.map((c) => c.id));
+  const localValues = Object.values(getLocalList()).map(normalizeEntryType);
   const mergedMap = new Map();
-  Object.values(getLocalList()).forEach((localItem) => {
+  localValues.forEach((localItem) => {
     if (localItem && localItem.id) mergedMap.set(localItem.id, localItem);
   });
   cloudEntries.forEach((cloudItem) => {
     mergedMap.set(cloudItem.id, cloudItem);
   });
+
+  // Background-sync any local-only entries to Supabase
+  syncPendingLocalToCloud(user, localValues, cloudIds).catch(() => {});
 
   return Array.from(mergedMap.values());
 }

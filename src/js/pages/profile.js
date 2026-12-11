@@ -1056,7 +1056,7 @@ async function init() {
       currentUser.privacy = profile.privacy || 'public';
 
       const [entries, followData] = await Promise.all([
-        getUserListEntries(profile.id),
+        isOwnProfile ? getMyList() : getUserListEntries(profile.id),
         getFollowData(profile.id),
       ]);
       friendsTotalCount = followData.friends.length;
