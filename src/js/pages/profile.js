@@ -192,26 +192,41 @@ function getStatusLabel(status) {
   return labels[status] || status;
 }
 
+function parseRuntimeMinutes(runtimeStr) {
+  if (!runtimeStr) return null;
+  const match = String(runtimeStr).match(/(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
 function calculateTotalHours(list) {
   return list.reduce((sum, item) => {
     const rawProg = typeof item.progress === 'object' && item.progress !== null
       ? Number(item.progress.current || 0)
       : Number(item.progress || 0);
     const isDone = item.status === 'completed' || item.status === 'finished';
+    const realMinutes = parseRuntimeMinutes(item.runtime);
 
+    // Games: use actual logged hours played (no guessing)
     if (item.type === 'game') {
       return sum + rawProg;
     }
+
+    // Movies: use real TMDB runtime in minutes when completed
     if (item.type === 'movie') {
-      return sum + (isDone ? 2 : item.status === 'watching' ? 1 : 0);
+      if (!isDone) return sum;
+      return sum + (realMinutes ? realMinutes / 60 : 0);
     }
+
+    // Manga: count actual chapters read (or total chapters if completed)
     if (item.type === 'manga') {
       const chaps = rawProg || (isDone && item.episodes ? Number(item.episodes) : 0);
-      return sum + (chaps * 8) / 60; // ~8 min per chapter
+      return sum + (chaps * 8) / 60;
     }
-    // Anime & Series
+
+    // Anime & Series: use real episode runtime from AniList / TMDB
     const eps = rawProg || (isDone && item.episodes ? Number(item.episodes) : 0);
-    const minsPerEp = item.type === 'series' ? 45 : 24;
+    if (!eps) return sum;
+    const minsPerEp = realMinutes || (item.type === 'series' ? 45 : 24);
     return sum + (eps * minsPerEp) / 60;
   }, 0);
 }

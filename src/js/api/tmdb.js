@@ -77,6 +77,11 @@ export function normalizeMovie(raw, large = false) {
 
 export function normalizeSeries(raw, large = false) {
   const base = large ? TMDB_LARGE_IMAGE_BASE : TMDB_IMAGE_BASE;
+  const epRuntime =
+    (Array.isArray(raw.episode_run_time) && raw.episode_run_time[0]) ||
+    raw.last_episode_to_air?.runtime ||
+    null;
+
   return {
     id: `series-${raw.id}`,
     externalId: String(raw.id),
@@ -90,6 +95,7 @@ export function normalizeSeries(raw, large = false) {
     genres: (raw.genres || []).map((g) => g.name),
     episodes: raw.number_of_episodes || null,
     seasons: raw.number_of_seasons || null,
+    runtime: epRuntime ? `${epRuntime} min/ep` : null,
     statusText: raw.status || '',
   };
 }
