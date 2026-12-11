@@ -90,7 +90,7 @@ export async function getMyList() {
     return Object.values(getLocalList());
   }
 
-  return (data || [])
+  const cloudEntries = (data || [])
     .filter((row) => row.titles)
     .map((row) => ({
       id: row.titles.id,
@@ -113,6 +113,17 @@ export async function getMyList() {
       notes: row.notes || '',
       updatedAt: row.updated_at,
     }));
+
+  // Merge any local entries that haven't synced to cloud yet so nothing ever disappears
+  const mergedMap = new Map();
+  Object.values(getLocalList()).forEach((localItem) => {
+    if (localItem && localItem.id) mergedMap.set(localItem.id, localItem);
+  });
+  cloudEntries.forEach((cloudItem) => {
+    mergedMap.set(cloudItem.id, cloudItem);
+  });
+
+  return Array.from(mergedMap.values());
 }
 
 /**
